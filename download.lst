@@ -555,9 +555,8 @@ POSTGRESQL_TARBALL := postgresql-15.18.tar.bz2
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-PYTHON_SHA256SUM := 00e07d7c0f2f0cc002432d1ee84d2a40dae404a99303e3f97701c10966c91834
-PYTHON_TARBALL := Python-3.9.25.tar.xz
-PYTHON_DOWNLOAD_VERSION := 3.9.25
+PYTHON_SHA256SUM := 9c50481faa8c2832329ba0fc8868d0a606a680fc4f60ec48d26ce8e076751fda
+PYTHON_TARBALL := Python-3.10.14.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
@@ -667,6 +666,8 @@ NUMBERTEXT_EXTENSION_SHA256SUM := 1568ed1d2feb8210bb5de61d69574a165cded536cfa17c
 # will not run into conflicts
 OPENSYMBOL_SHA256SUM := f543e6e2d7275557a839a164941c0a86e5f2c3f2a0042bfc434c88c6dde9e140
 OPENSYMBOL_TTF := f543e6e2d7275557a839a164941c0a86e5f2c3f2a0042bfc434c88c6dde9e140-opens___.ttf
+
+PYTHON_DOWNLOAD_VERSION := $(patsubst Python-%.tar.xz,%,$(PYTHON_TARBALL))
 
 SUBSCRIPTION_OXT_SHA256SUM := 06646cf92d22a7e7895774785313cae34a2040383c63c55a9eac2033e5f03b8e
 SUBSCRIPTION_OXT_MICRO := Subscription.0.0.8
