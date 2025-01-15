@@ -11,6 +11,14 @@ $(eval $(call gb_UnpackedTarball_UnpackedTarball,python3))
 
 $(eval $(call gb_UnpackedTarball_set_tarball,python3,$(PYTHON_TARBALL),,python3))
 
+# Since a wheel file is just a zip file, unzil them to the Lib directory with the other libraries
+ifneq ($(OS),MACOSX)
+$(eval $(call gb_UnpackedTarball_set_pre_action,python3,\
+	unzip -q -d Lib/ -o Lib/ensurepip/_bundled/setuptools-65.5.0-py3-none-any.whl && \
+	unzip -q -d Lib/ -o Lib/ensurepip/_bundled/pip-24.0-py3-none-any.whl \
+))
+endif
+
 $(eval $(call gb_UnpackedTarball_fix_end_of_line,python3,\
 	PCbuild/libffi.props \
 	PCbuild/pcbuild.sln \

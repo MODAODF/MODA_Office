@@ -52,11 +52,10 @@ $(eval $(call gb_Module_add_check_targets,pyuno, \
 ))
 endif
 
-ifeq ($(OS),MACOSX)
 $(eval $(call gb_Module_add_check_targets,pyuno, \
+    PythonTest_pyuno_pytests_testpip \
     PythonTest_pyuno_pytests_testsetuptools \
 ))
-endif
 
 $(eval $(call gb_Module_add_subsequentcheck_targets,pyuno, \
     PythonTest_pyuno_pytests_testcollections \
