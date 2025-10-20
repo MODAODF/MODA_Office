@@ -13,8 +13,9 @@ $(eval $(call gb_UnpackedTarball_set_tarball,python3,$(PYTHON_TARBALL),,python3)
 
 # Since a wheel file is just a zip file, unzil them to the Lib directory with the other libraries
 $(eval $(call gb_UnpackedTarball_set_pre_action,python3,\
-	unzip -q -d Lib/ -o Lib/test/wheeldata/setuptools-67.6.1-py3-none-any.whl && \
-	unzip -q -d Lib/ -o Lib/ensurepip/_bundled/pip-25.0.1-py3-none-any.whl \
+	unzip -q -d Lib/ -o Lib/test/wheeldata/setuptools-79.0.1-py3-none-any.whl && \
+	unzip -q -d Lib/ -o Lib/ensurepip/_bundled/pip-25.0.1-py3-none-any.whl && \
+	mv Lib/setuptools/_vendor/jaraco/text/Lorem\ ipsum.txt Lib/setuptools/_vendor/jaraco/text/Lorem_ipsum.txt \
 ))
 
 $(eval $(call gb_UnpackedTarball_fix_end_of_line,python3,\
@@ -35,6 +36,7 @@ $(eval $(call gb_UnpackedTarball_add_patches,python3,\
 	external/python3/python-3.5.4-msvc-disable.patch.1 \
 	external/python3/ubsan.patch.0 \
 	external/python3/init-sys-streams-cant-initialize-stdin.patch.0 \
+	external/python3/setuptools.patch.1 \
 	external/python3/no-xopen-source.patch.0 \
 	external/python3/CVE-2026-3087.patch.0 \
 	external/python3/CVE-2026-3644.patch.0 \
