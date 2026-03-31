@@ -299,6 +299,9 @@ bool DrawDocShell::Load( SfxMedium& rMedium )
         bRet = SdXMLFilter( rMedium, *this, SdXMLFilterMode::Normal, SotStorage::GetVersion( rMedium.GetStorage() ) ).Import( nError );
     }
 
+    if (bRet)
+        mpDoc->UpdateAllLinks();
+
     if( bRet )
     {
         // for legacy markup in OOoXML filter, convert the animations now
@@ -528,6 +531,11 @@ bool DrawDocShell::ConvertFrom( SfxMedium& rMedium )
     }
 
     return bRet;
+}
+
+void DrawDocShell::UpdateLinks()
+{
+    mpDoc->UpdateAllLinks();
 }
 
 /**
