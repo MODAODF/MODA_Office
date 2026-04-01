@@ -28,7 +28,10 @@
 #include <vcl/GraphicObject.hxx>
 #include <vcl/svapp.hxx>
 
+#include <comphelper/embeddedobjectcontainer.hxx>
 #include <sfx2/linkmgr.hxx>
+#include <sfx2/objsh.hxx>
+#include <sfx2/viewsh.hxx>
 #include <svx/dialmgr.hxx>
 #include <svx/strings.hrc>
 #include <svx/svdhdl.hxx>
@@ -500,7 +503,12 @@ void SdrGrafObj::ForceSwapIn() const
     if (pGraphicLink && (mpGraphicObject->GetType() == GraphicType::NONE  ||
                          mpGraphicObject->GetType() == GraphicType::Default) )
     {
-        pGraphicLink->Update();
+        // Don't fetch linked graphic URLs if the user has not yet allowed
+        // link updates. They have not been prompted about external content.
+        sfx2::LinkManager* pLinkManager(getSdrModelFromSdrObject().GetLinkManager());
+        SfxObjectShell* pShell = pLinkManager ? pLinkManager->GetPersist() : nullptr;
+        if (!pShell || pShell->getEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+            pGraphicLink->Update();
     }
 }
 
