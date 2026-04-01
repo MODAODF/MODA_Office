@@ -288,12 +288,14 @@ static void disallowAllLinksUpdate(SvBaseLink* pShellProvider)
 
 void LinkManager::UpdateAllLinks(
     bool bAskUpdate,
-    bool bUpdateGrfLinks,
-    weld::Window* pParentWin )
+    bool /*bUpdateGrfLinks*/,
+    weld::Window* pParentWin,
+    OUString const & referer )
 {
     // when active content is disabled don't bother updating all links
     // also (when bAskUpdate == true) don't show the pop up.
-    if(officecfg::Office::Common::Security::Scripting::DisableActiveContent::get())
+    if (officecfg::Office::Common::Security::Scripting::DisableActiveContent::get()
+        || SvtSecurityOptions::isUntrustedReferer(referer))
         return;
 
     // First make a copy of the array in order to update links
@@ -324,9 +326,7 @@ void LinkManager::UpdateAllLinks(
         if( !bFound )
             continue;  // was not available!
 
-        // Graphic-Links not to update yet
-        if( !pLink->IsVisible() ||
-            ( !bUpdateGrfLinks && SvBaseLinkObjectType::ClientGraphic == pLink->GetObjType() ))
+        if( !pLink->IsVisible() )
             continue;
 
         if( bAskUpdate )
