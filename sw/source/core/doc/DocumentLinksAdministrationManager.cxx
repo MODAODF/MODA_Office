@@ -222,10 +222,21 @@ void DocumentLinksAdministrationManager::UpdateLinks()
     comphelper::EmbeddedObjectContainer& rEmbeddedObjectContainer = m_rDoc.GetDocShell()->getEmbeddedObjectContainer();
     if (bUpdate)
     {
-        rEmbeddedObjectContainer.setUserAllowsLinkUpdate(true);
-
-        weld::Window* pDlgParent = GetFrameWeld(m_rDoc.GetDocShell());
-        GetLinkManager().UpdateAllLinks(bAskUpdate, false, pDlgParent);
+        if (bAskUpdate)
+        {
+            // Don't show a modal dialog during load - show an infobar
+            // after the view is ready instead
+            rEmbeddedObjectContainer.setUserAllowsLinkUpdate(false);
+            m_rDoc.GetDocShell()->SetPendingLinkUpdateInfobar();
+        }
+        else
+        {
+            rEmbeddedObjectContainer.setUserAllowsLinkUpdate(true);
+            SfxMedium* medium = m_rDoc.GetDocShell()->GetMedium();
+            GetLinkManager().UpdateAllLinks(
+                false, false, nullptr,
+                medium == nullptr ? OUString() : medium->GetName());
+        }
     }
     else
     {
