@@ -248,7 +248,12 @@ void SwView::ExecutePrint(SfxRequest& rReq)
             //#i61455# if master documents are printed silently without loaded links then update the links now
             if( bSilent && pSh->IsGlobalDoc() && !pSh->IsGlblDocSaveLinks() )
             {
-                pSh->GetLinkManager().UpdateAllLinks( false, false, nullptr );
+                SfxMedium * medium = nullptr;
+                if (auto const sh = pSh->GetDoc()->GetDocShell()) {
+                    medium = sh->GetMedium();
+                }
+                pSh->GetLinkManager().UpdateAllLinks(
+                    false, nullptr, medium == nullptr ? OUString() : medium->GetName() );
             }
             SfxRequest aReq( rReq );
             SfxBoolItem aBool(SID_SELECTION, bPrintSelection);

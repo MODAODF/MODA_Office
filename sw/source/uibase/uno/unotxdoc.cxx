@@ -2246,7 +2246,7 @@ void SwXTextDocument::updateLinks(  )
     if( !rLnkMan.GetLinks().empty() )
     {
         UnoActionContext aAction(&rDoc);
-        rLnkMan.UpdateAllLinks( false, true, nullptr );
+        rLnkMan.UpdateAllLinks( false, nullptr, u""_ustr );
     }
 }
 
