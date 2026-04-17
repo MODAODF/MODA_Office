@@ -1633,7 +1633,8 @@ void ScTabViewShell::Construct( TriState nForceDesignMode )
                 if (rDoc.HasLinkFormulaNeedingCheck() || rDoc.HasAreaLinks()
                     || rDoc.HasDataProviderMappings() || rMgr.hasExternalLinks()
                     || rDoc.HasDataPilotDatabaseLink() || rDoc.HasRefreshingDBImport()
-                    || hasDeferredFillBitmapLinks(*rDoc.GetPool()))
+                    || hasDeferredFillBitmapLinks(*rDoc.GetPool())
+                    || !pDocSh->GetDeferredFormControlImages().empty())
                     bLink = true;
             }
             if (bLink)
