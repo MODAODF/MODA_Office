@@ -60,6 +60,7 @@
 #include <istyleaccess.hxx>
 #include <IDocumentListItems.hxx>
 #include <DocumentSettingManager.hxx>
+#include <FillBitmapNotify.hxx>
 #include <IDocumentLinksAdministration.hxx>
 #include <IDocumentRedlineAccess.hxx>
 #include <IDocumentLayoutAccess.hxx>
@@ -1165,6 +1166,9 @@ void SwContentNode::SwClientNotify( const SwModify&, const SfxHint& rHint)
                         && pLegacyHint->m_pOld
                         && SfxItemState::SET == pLegacyHint->m_pOld->StaticWhichCast(RES_ATTRSET_CHG).GetChgSet()->GetItemState(RES_CHRATR_HIDDEN, false))
                     bCalcHidden = true;
+                sw::notifyFillBitmapIfChanged(*this, GetpSwAttrSet(),
+                                              static_cast<const SwAttrSetChg*>(pLegacyHint->m_pOld),
+                                              static_cast<const SwAttrSetChg*>(pLegacyHint->m_pNew));
                 break;
 
             case RES_UPDATE_ATTR:
@@ -1629,6 +1633,12 @@ bool SwContentNode::SetAttr( const SfxItemSet& rSet )
             std::shared_ptr<SfxItemSet> pItemSet = pFnd->GetStyleHandle();
             mpAttrSet = std::dynamic_pointer_cast<SwAttrSet>(pItemSet);
             assert(bool(pItemSet) == bool(mpAttrSet) && "types do not match");
+
+            // Wholesale mpAttrSet replacement bypasses SwClientNotify, so
+            // the link tracker would miss a deferred XFillBitmapItem
+            // carried in by the autostyle (typical ODF load path for
+            // paragraph fills). Notify it directly.
+            sw::notifyFillBitmapForPutSet(*this, *mpAttrSet, mpAttrSet.get());
         }
 
         if ( bSetParent )
