@@ -85,6 +85,7 @@
 #include <comphelper/base64.hxx>
 #include <comphelper/dispatchcommand.hxx>
 #include <comphelper/lok.hxx>
+#include <comphelper/embeddedobjectcontainer.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/string.hxx>
 #include <comphelper/profilezone.hxx>
@@ -5285,6 +5286,12 @@ static void lo_setOption(LibreOfficeKit* /*pThis*/, const char *pOption, const c
         else
             sal_detail_set_log_selector(pCurrentSalLogOverride);
     }
+    else if (strcmp(pOption, "allowlinkupdate") == 0)
+    {
+        SolarMutexGuard aGuard;
+        if (SfxObjectShell* pDocSh = SfxObjectShell::Current())
+            pDocSh->AllowLinkUpdate();
+    }
     else if (strcmp(pOption, "addconfig") == 0)
     {
         updateConfig(OUString(pValue, strlen(pValue), RTL_TEXTENCODING_UTF8));
@@ -6300,6 +6307,33 @@ static char* getDocReadOnly(LibreOfficeKitDocument* pThis)
     return pJson;
 }
 
+static char* getExternalLinksDisabled(LibreOfficeKitDocument* pThis)
+{
+    SfxObjectShell* pObjectShell = getSfxObjectShell(pThis);
+    if (!pObjectShell)
+        return nullptr;
+
+    // True when the document has external links currently held back because
+    // link updates are not allowed for it yet.
+    const bool bDisabled
+        = !pObjectShell->getEmbeddedObjectContainer().getUserAllowsLinkUpdate()
+          && pObjectShell->HasUpdatableLinks();
+
+    boost::property_tree::ptree aTree;
+    aTree.put("commandName", ".uno:ExternalLinksDisabled");
+    aTree.put("disabled", bDisabled);
+
+    std::stringstream aStream;
+    boost::property_tree::write_json(aStream, aTree, false /* pretty */);
+    char* pJson = static_cast<char*>(malloc(aStream.str().size() + 1));
+    if (!pJson)
+        return nullptr;
+
+    strcpy(pJson, aStream.str().c_str());
+    pJson[aStream.str().size()] = '\0';
+    return pJson;
+}
+
 static void addLocale(boost::property_tree::ptree& rValues, css::lang::Locale const & rLocale)
 {
     boost::property_tree::ptree aChild;
@@ -6740,6 +6774,10 @@ static char* doc_getCommandValues(LibreOfficeKitDocument* pThis, const char* pCo
     if (aCommand == ".uno:ReadOnly")
     {
         return getDocReadOnly(pThis);
+    }
+    else if (aCommand == ".uno:ExternalLinksDisabled")
+    {
+        return getExternalLinksDisabled(pThis);
     }
     else if (aCommand == ".uno:LanguageStatus")
     {
