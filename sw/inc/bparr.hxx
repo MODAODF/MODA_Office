@@ -41,6 +41,7 @@ public:
 
     inline sal_Int32 GetPos() const;
     inline BigPtrArray& GetArray() const;
+    bool IsDisconnected() const { return m_pBlock == nullptr; }
 };
 
 // 1000 entries per Block = a bit less than 4K

@@ -203,6 +203,11 @@ void SwFormat::CopyAttrs( const SwFormat& rFormat )
 
 SwFormat::~SwFormat()
 {
+    // release any fill-bitmap link that has this format as its target
+    SwDoc& rDoc = *GetDoc();
+    if (rDoc.HasFillBitmapLinks() && !rDoc.IsInDtor())
+        rDoc.getIDocumentLinksAdministration().onFillBitmapURLChanged(*this, u"");
+
     // This happens at an ObjectDying message. Thus put all dependent
     // ones on DerivedFrom.
     if(!HasWriterListeners())
