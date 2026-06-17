@@ -27,6 +27,7 @@
 #include <oox/export/shapes.hxx>
 #include <svx/svdlayer.hxx>
 #include <unokywds.hxx>
+#include <SdSoundLink.hxx>
 
 #include <comphelper/sequenceashashmap.hxx>
 #include <comphelper/storagehelper.hxx>
@@ -57,6 +58,7 @@
 #include <com/sun/star/container/XIndexContainer.hpp>
 #include <com/sun/star/container/XNamed.hpp>
 #include <com/sun/star/presentation/XPresentationSupplier.hpp>
+#include <com/sun/star/presentation/XSoundReference.hpp>
 #include <comphelper/diagnose_ex.hxx>
 
 #include <oox/export/utils.hxx>
@@ -673,8 +675,15 @@ void PowerPointExport::WriteTransition(const FSHelperPtr& pFS)
     if (!nPPTTransitionType && eFadeEffect != FadeEffect_NONE)
         nPPTTransitionType = GetTransition(eFadeEffect, nDirection);
 
-    if (ImplGetPropertyValue(mXPagePropSet, "Sound") && (mAny >>= sSoundUrl))
-        embedEffectAudio(pFS, sSoundUrl, sSoundRelId, sSoundName);
+    if (ImplGetPropertyValue(mXPagePropSet, u"Sound"_ustr))
+    {
+        css::uno::Reference<css::presentation::XSoundReference> xSound;
+        if ((mAny >>= xSound) && xSound.is() && xSound->getAllowed())
+        {
+            sSoundUrl = xSound->getURL();
+            embedEffectAudio(pFS, sSoundUrl, sSoundRelId, sSoundName);
+        }
+    }
 
     bool bOOXmlSpecificTransition = false;
 
