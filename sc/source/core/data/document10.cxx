@@ -26,11 +26,19 @@
 #include <svx/DocumentColorHelper.hxx>
 #include <scitems.hxx>
 #include <datamapper.hxx>
+#include <documentlinkmgr.hxx>
+#include <drwlayer.hxx>
+#include <externalrefmgr.hxx>
 #include <docsh.hxx>
 #include <dpobject.hxx>
 #include <dpsdbtab.hxx>
 #include <bcaslot.hxx>
 #include <broadcast.hxx>
+#include <SheetViewManager.hxx>
+#include <SheetView.hxx>
+#include <queryparam.hxx>
+#include <sortparam.hxx>
+#include <svx/fillbitmaplink.hxx>
 
 // Add totally brand-new methods to this source file.
 
@@ -1070,6 +1078,26 @@ bool ScDocument::HasDataPilotDatabaseLink() const
             return true;
     }
     return false;
+}
+
+bool ScDocument::HasExternalLinks() const
+{
+    if (ScExternalRefManager* pRefMgr = GetExternalRefManager(); pRefMgr && pRefMgr->hasExternalData())
+        return true;
+
+    // sheet links can exist independently from external formula references (#i100042#)
+    SCTAB nTabCount = GetTableCount();
+    for (SCTAB nTab = 0; nTab < nTabCount; ++nTab)
+        if (IsLinked(nTab))
+            return true;
+
+    if (HasLinkFormulaNeedingCheck() || HasDataProviderMappings()
+        || HasRefreshingDBImport() || HasDataPilotDatabaseLink()
+        || GetDocLinkManager().hasExternalContentLinks())
+        return true;
+
+    const ScDrawLayer* pDrawLayer = GetDrawLayer();
+    return pDrawLayer && hasDeferredFillBitmapLinks(pDrawLayer->GetItemPool());
 }
 
 void ScDocument::StoreTabToCache(SCTAB nTab, SvStream& rStrm) const

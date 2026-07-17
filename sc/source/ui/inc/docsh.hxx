@@ -303,6 +303,9 @@ public:
     void            UpdateLinks() override;
     void            PerformLinkUpdate() override;
     bool            HasUpdatableLinks() const override;
+    /** The document's HasExternalLinks together with the deferred form-control
+        images the shell keeps itself. */
+    bool            HasExternalLinks() const;
     SC_DLLPUBLIC void SetInitialLinkUpdate( const SfxMedium* pMedium );
     void            AllowLinkUpdate();
     void            ReloadAllLinks();
