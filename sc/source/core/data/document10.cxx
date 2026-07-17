@@ -1093,7 +1093,7 @@ bool ScDocument::HasExternalLinks() const
 
     if (HasLinkFormulaNeedingCheck() || HasDataProviderMappings()
         || HasRefreshingDBImport() || HasDataPilotDatabaseLink()
-        || GetDocLinkManager().hasExternalContentLinks())
+        || GetDocLinkManager().hasUpdatableLinks())
         return true;
 
     const ScDrawLayer* pDrawLayer = GetDrawLayer();
