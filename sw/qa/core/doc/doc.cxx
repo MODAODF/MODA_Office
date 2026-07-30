@@ -9,12 +9,16 @@
 
 #include <swmodeltestbase.hxx>
 
+#include <com/sun/star/graphic/XGraphic.hpp>
+#include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 
 #include <comphelper/classids.hxx>
 #include <tools/globname.hxx>
 #include <svtools/embedhlp.hxx>
 #include <editeng/acorrcfg.hxx>
+#include <editeng/brushitem.hxx>
+#include <editeng/memberids.h>
 #include <editeng/frmdiritem.hxx>
 #include <editeng/svxacorr.hxx>
 #include <vcl/errinf.hxx>
@@ -649,6 +653,28 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testTextBoxWordWrap)
     // - Actual  : 5183
     // i.e. the shape had new lines for each character instead of 1 line.
     CPPUNIT_ASSERT_LESS(static_cast<sal_Int32>(1000), nFlyHeight);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testBrushGraphicLinkProtocols)
+{
+    // Register every configured content provider, as a running office does.
+    uno::Reference<lang::XInitialization> xBroker(
+        m_xSFactory->createInstance(u"com.sun.star.ucb.UniversalContentBroker"_ustr),
+        uno::UNO_QUERY_THROW);
+    xBroker->initialize({});
+
+    const OUString aFileURL
+        = m_directories.getURLFromSrc(u"/vcl/qa/cppunit/data/TypeDetectionExample.png");
+    SvxBrushItem aFileBrush(aFileURL, OUString(), GPOS_TILED, RES_BACKGROUND);
+    uno::Any aValue;
+    CPPUNIT_ASSERT(aFileBrush.QueryValue(aValue, MID_GRAPHIC));
+    CPPUNIT_ASSERT(aValue.get<uno::Reference<graphic::XGraphic>>().is());
+
+    // A picture named through a protocol that does not name a picture file gives none.
+    SvxBrushItem aExpandBrush(u"vnd.sun.star.expand:$BRAND_BASE_DIR/program/intro.png"_ustr,
+                              OUString(), GPOS_TILED, RES_BACKGROUND);
+    CPPUNIT_ASSERT(aExpandBrush.QueryValue(aValue, MID_GRAPHIC));
+    CPPUNIT_ASSERT(!aValue.get<uno::Reference<graphic::XGraphic>>().is());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
