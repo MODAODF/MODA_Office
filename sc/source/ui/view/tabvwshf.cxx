@@ -941,6 +941,9 @@ void ScTabViewShell::ExecuteTable( SfxRequest& rReq )
 
         case FID_TAB_TOGGLE_GRID:
             {
+                if (rViewData.GetDocShell()->IsReadOnly() || IsLokReadOnlyView())
+                    break;
+
                 bool bShowGrid = rViewData.GetShowGrid();
                 rViewData.SetShowGrid(!bShowGrid);
                 SfxBindings& rBindings = GetViewFrame().GetBindings();
