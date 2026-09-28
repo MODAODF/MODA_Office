@@ -20,6 +20,7 @@
 #ifndef INCLUDED_SFX2_DOCMACROMODE_HXX
 #define INCLUDED_SFX2_DOCMACROMODE_HXX
 
+#include <config_options.h>
 #include <sfx2/dllapi.h>
 #include <sfx2/signaturestate.hxx>
 
@@ -277,7 +278,7 @@ namespace sfx2
 
         bool hasMacros() const;
 
-        SFX2_DLLPUBLIC static bool containerHasBasicMacros( const css::uno::Reference< css::script::XLibraryContainer >& xContainer );
+        IF_MERGELIBS(SFX2_DLLPUBLIC) static bool containerHasBasicMacros( const css::uno::Reference< css::script::XLibraryContainer >& xContainer );
         /** checks the macro execution mode while loading the document.
 
             This must be called when the loading is effectively finished, but before any macro action
