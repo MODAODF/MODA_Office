@@ -1628,7 +1628,7 @@ void ScTabViewShell::Construct( TriState nForceDesignMode )
                 const sc::DocumentLinkManager& rMgr = rDoc.GetDocLinkManager();
                 if (rDoc.HasLinkFormulaNeedingCheck() || rDoc.HasAreaLinks()
                     || rDoc.HasDataProviderMappings() || rMgr.hasDdeOrOleOrWebServiceLinks()
-                    || rDoc.HasDataPilotDatabaseLink())
+                    || rDoc.HasDataPilotDatabaseLink() || rDoc.HasRefreshingDBImport())
                     bLink = true;
             }
             if (bLink)

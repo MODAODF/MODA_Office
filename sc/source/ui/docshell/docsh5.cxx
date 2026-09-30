@@ -17,6 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <comphelper/embeddedobjectcontainer.hxx>
 #include <memory>
 #include <sal/config.h>
 
@@ -1025,6 +1026,11 @@ bool ScDocShell::MoveTable( SCTAB nSrcTab, SCTAB nDestTab, bool bCopy, bool bRec
 
 IMPL_LINK( ScDocShell, RefreshDBDataHdl, Timer*, pRefreshTimer, void )
 {
+    // The timer keeps running, so the import starts at the first refresh after the user allows
+    // link updates.
+    if (!GetEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+        return;
+
     ScDBDocFunc aFunc(*this);
 
     ScDBData* pDBData = static_cast<ScDBData*>(pRefreshTimer);
