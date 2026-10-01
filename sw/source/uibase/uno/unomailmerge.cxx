@@ -621,7 +621,8 @@ uno::Any SAL_CALL SwXMailMerge::execute(
             {
                 if (xCurConnection.is())
                     xRowSetPropSet->setPropertyValue( "ActiveConnection",  Any( xCurConnection ) );
-                xRowSetPropSet->setPropertyValue( "DataSourceName",    Any( aCurDataSourceName ) );
+                xRowSetPropSet->setPropertyValue( "DataSourceName",
+                    Any( pView->GetWrtShell().GetDBManager()->ResolveDataSourceName( aCurDataSourceName ) ) );
                 xRowSetPropSet->setPropertyValue( "Command",           Any( aCurDataCommand ) );
                 xRowSetPropSet->setPropertyValue( "CommandType",       Any( nCurDataCommandType ) );
                 xRowSetPropSet->setPropertyValue( "EscapeProcessing",  Any( bCurEscapeProcessing ) );

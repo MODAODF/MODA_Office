@@ -195,7 +195,8 @@ SwMailMergeDlg::SwMailMergeDlg(weld::Window* pParent, SwWrtShell& rShell,
             if(xD.is()) {
                 Sequence<PropertyValue> aProperties
                 {
-                    comphelper::makePropertyValue("DataSourceName", rSourceName),
+                    comphelper::makePropertyValue(
+                        "DataSourceName", m_rSh.GetDBManager()->ResolveDataSourceName(rSourceName)),
                     comphelper::makePropertyValue("Command", rTableName),
                     comphelper::makePropertyValue("CommandType", nCommandType),
                 };
