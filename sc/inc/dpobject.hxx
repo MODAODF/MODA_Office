@@ -378,7 +378,7 @@ public:
         ScDPCache* getExistingCache(
             sal_Int32 nSdbType, const OUString& rDBName, const OUString& rCommand);
 
-        static css::uno::Reference<css::sdbc::XRowSet> createRowSet(
+        css::uno::Reference<css::sdbc::XRowSet> createRowSet(
             sal_Int32 nSdbType, const OUString& rDBName, const OUString& rCommand);
 
         void updateCache(

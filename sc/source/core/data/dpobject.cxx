@@ -3304,6 +3304,16 @@ uno::Reference<sdbc::XRowSet> ScDPCollection::DBCaches::createRowSet(
 {
     uno::Reference<sdbc::XRowSet> xRowSet;
 
+    // A database document named by URL is an external link, so it is opened only once the user
+    // allows link updates.
+    ScDocShell* pDocShell = mrDoc.GetDocumentShell();
+    if (pDocShell && !pDocShell->GetEmbeddedObjectContainer().getUserAllowsLinkUpdate()
+        && !IsRegisteredDatabase(rDBName))
+    {
+        SAL_WARN("sc", "data pilot source " << rDBName << " waits for link updates to be allowed");
+        return xRowSet;
+    }
+
     if (IsForbiddenUrlDataSource(rDBName))
     {
         SAL_WARN("sc", "data pilot source " << rDBName << " is not an allowed source");

@@ -842,6 +842,10 @@ public:
         none. */
     SC_DLLPUBLIC bool HasDataProviderMappings() const;
 
+    /** True when a pivot table takes its data from a database document named by URL rather than
+        from a registered data source. */
+    bool HasDataPilotDatabaseLink() const;
+
     SC_DLLPUBLIC const ScRangeData* GetRangeAtBlock( const ScRange& rBlock, OUString& rName,
                                                      bool* pSheetLocal = nullptr ) const;
 
