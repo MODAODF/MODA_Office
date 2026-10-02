@@ -241,7 +241,8 @@ bool ScDocShell::HasUpdatableLinks() const
 
 bool ScDocShell::HasExternalLinks() const
 {
-    return GetDocument().HasExternalLinks() || !GetDeferredFormControlImages().empty();
+    return GetDocument().HasExternalLinks() || !GetDeferredFormControlImages().empty()
+           || HasExternalDatabaseForms();
 }
 
 IMPL_LINK_NOARG( ScDocShell, ReloadAllLinksHdl, weld::Button&, void )
