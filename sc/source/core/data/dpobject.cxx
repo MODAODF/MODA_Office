@@ -41,6 +41,7 @@
 #include <dputil.hxx>
 
 #include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/sdb/DatabaseContext.hpp>
 #include <com/sun/star/sdb/XCompletedExecution.hpp>
 #include <com/sun/star/sdbc/DataType.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
@@ -76,6 +77,8 @@
 #include <utility>
 #include <vcl/svapp.hxx>
 #include <vcl/weld.hxx>
+#include <tools/hostfilter.hxx>
+#include <tools/urlobj.hxx>
 
 #include <vector>
 #include <memory>
@@ -3214,6 +3217,24 @@ bool ScDPCollection::DBType::less::operator() (const DBType& left, const DBType&
 
 ScDPCollection::DBCaches::DBCaches(ScDocument& rDoc) : mrDoc(rDoc) {}
 
+bool ScDPCollection::IsRegisteredDatabase(const OUString& rDBName)
+{
+    if (rDBName.isEmpty())
+        return false;
+
+    try
+    {
+        uno::Reference<sdb::XDatabaseContext> xContext
+            = sdb::DatabaseContext::create(comphelper::getProcessComponentContext());
+        return xContext->hasRegisteredDatabase(rDBName);
+    }
+    catch (const uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("sc", "ScDPCollection::IsRegisteredDatabase");
+    }
+    return false;
+}
+
 bool ScDPCollection::DBCaches::hasCache(sal_Int32 nSdbType, const OUString& rDBName, const OUString& rCommand) const
 {
     DBType aType(nSdbType, rDBName, rCommand);
@@ -3269,6 +3290,20 @@ uno::Reference<sdbc::XRowSet> ScDPCollection::DBCaches::createRowSet(
     sal_Int32 nSdbType, const OUString& rDBName, const OUString& rCommand)
 {
     uno::Reference<sdbc::XRowSet> xRowSet;
+
+    // A source named by URL rather than a registered name can point the flat-file driver at a
+    // local file, or at a remote host. Apply the allowed-path, host, and protocol checks to it.
+    if (!IsRegisteredDatabase(rDBName))
+    {
+        INetURLObject aURLObject(rDBName);
+        if (aURLObject.IsExoticProtocol() || HostFilter::isForbidden(aURLObject.GetHost())
+            || HostFilter::isFileUrlForbidden(rDBName))
+        {
+            SAL_WARN("sc", "data pilot source " << rDBName << " is not an allowed source");
+            return xRowSet;
+        }
+    }
+
     try
     {
         xRowSet.set(comphelper::getProcessServiceFactory()->createInstance(

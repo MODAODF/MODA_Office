@@ -391,6 +391,10 @@ public:
     ScDPCollection(const ScDPCollection& r);
     ~ScDPCollection();
 
+    /** True when rDBName is the name of a data source registered in the user's configuration.
+        Any other name is the URL of a database document. */
+    static bool IsRegisteredDatabase(const OUString& rDBName);
+
     TranslateId ReloadCache(const ScDPObject* pDPObj, o3tl::sorted_vector<ScDPObject*>& rRefs);
     bool ReloadGroupsInCache(const ScDPObject* pDPObj, o3tl::sorted_vector<ScDPObject*>& rRefs);
     SC_DLLPUBLIC bool GetReferenceGroups(const ScDPObject& rDPObj, const ScDPDimensionSaveData** pGroups) const;
