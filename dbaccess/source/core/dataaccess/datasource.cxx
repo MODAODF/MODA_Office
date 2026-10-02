@@ -61,6 +61,7 @@
 #include <osl/process.h>
 #include <sal/log.hxx>
 #include <tools/urlobj.hxx>
+#include <unotools/securityoptions.hxx>
 #include <unotools/sharedunocomponent.hxx>
 
 #include <algorithm>
@@ -336,7 +337,8 @@ void OSharedConnectionManager::addEventListener(const Reference<XConnection>& _r
 namespace
 {
     Sequence< PropertyValue > lcl_filterDriverProperties( const Reference< XDriver >& _xDriver, const OUString& _sUrl,
-        const Sequence< PropertyValue >& _rDataSourceSettings, const AsciiPropertyValue* _pKnownSettings )
+        const Sequence< PropertyValue >& _rDataSourceSettings, const AsciiPropertyValue* _pKnownSettings,
+        bool bTrustedLocation )
     {
         if ( _xDriver.is() )
         {
@@ -349,6 +351,9 @@ namespace
 
             for ( ; pDataSourceSetting != pEnd ; ++pDataSourceSetting )
             {
+                // Additional driver options follow the same rule as updating links.
+                if (!bTrustedLocation && pDataSourceSetting->Name == INFO_ADDITIONALOPTIONS)
+                    continue;
                 bool bAllowSetting = false;
                 const AsciiPropertyValue* pSetting = _pKnownSettings;
                 for ( ; pSetting->AsciiName; ++pSetting )
@@ -660,7 +665,8 @@ Reference< XConnection > ODatabaseSource::buildLowLevelConnection(const OUString
                 xDriver,
                 m_pImpl->m_sConnectURL,
                 m_pImpl->m_xSettings->getPropertyValues(),
-                dbaccess::ODatabaseModelImpl::getDefaultDataSourceSettings()
+                dbaccess::ODatabaseModelImpl::getDefaultDataSourceSettings(),
+                SvtSecurityOptions::isTrustedLocationUriForUpdatingLinks(m_pImpl->getDocFileLocation())
             );
 
             if ( m_pImpl->isEmbeddedDatabase() )
