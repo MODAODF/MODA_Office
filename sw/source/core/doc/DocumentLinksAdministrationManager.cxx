@@ -44,7 +44,6 @@
 #include <frameformats.hxx>
 #include <tools/urlobj.hxx>
 #include <unotools/charclass.hxx>
-#include <unotools/securityoptions.hxx>
 #include <utility>
 
 using namespace ::com::sun::star;
@@ -215,9 +214,7 @@ void DocumentLinksAdministrationManager::UpdateLinks()
     }
     if (nLinkMode == AUTOMATIC && !bAskUpdate)
     {
-        SfxMedium * medium = m_rDoc.GetDocShell()->GetMedium();
-        if (!SvtSecurityOptions::isTrustedLocationUriForUpdatingLinks(
-                medium == nullptr ? OUString() : medium->GetName()))
+        if (!m_rDoc.GetDocShell()->IsTrustedLocationForUpdatingLinks())
         {
             bAskUpdate = true;
         }

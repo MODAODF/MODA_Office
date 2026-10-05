@@ -152,8 +152,7 @@ ScLkUpdMode ScDocShell::GetLinkUpdateModeState() const
     }
 
     if (nSet == LM_ALWAYS
-            && !(SvtSecurityOptions::isTrustedLocationUriForUpdatingLinks(
-                    GetMedium() == nullptr ? OUString() : GetMedium()->GetName())
+            && !(IsTrustedLocationForUpdatingLinks()
                 || (IsDocShared()
                     && SvtSecurityOptions::isTrustedLocationUriForUpdatingLinks(
                         GetSharedFileURL()))))
