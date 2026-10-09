@@ -2254,7 +2254,9 @@ void SwWrtShell::InsertPostIt(SwFieldMgr& rFieldMgr, const SfxRequest& rReq)
     {
         const SvxPostItAuthorItem* pAuthorItem = rReq.GetArg<SvxPostItAuthorItem>(SID_ATTR_POSTIT_AUTHOR);
         OUString sAuthor;
-        if ( pAuthorItem )
+        if (comphelper::LibreOfficeKit::isActive())
+            sAuthor = GetView().GetLOKAuthor();
+        else if ( pAuthorItem )
             sAuthor = pAuthorItem->GetValue();
         else
         {

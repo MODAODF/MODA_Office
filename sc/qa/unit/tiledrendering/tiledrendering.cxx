@@ -1191,13 +1191,15 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCommentCallback)
 
         ScTabViewShell* pTabViewShell = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
         if (pTabViewShell)
+        {
             pTabViewShell->SetCursor(4, 4);
+            pTabViewShell->SetLOKAuthor(u"LOK User1"_ustr);
+        }
 
         // Add a new comment
         uno::Sequence<beans::PropertyValue> aArgs(comphelper::InitPropertySequence(
         {
             {"Text", uno::Any(OUString("Comment"))},
-            {"Author", uno::Any(OUString("LOK User1"))},
         }));
         dispatchCommand(mxComponent, ".uno:InsertAnnotation", aArgs);
 
@@ -1240,11 +1242,13 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCommentCallback)
         // selecting the cell
         if (pTabViewShell)
             pTabViewShell->SetCursor(3, 100);
+        ScTabViewShell* pEditingView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+        CPPUNIT_ASSERT(pEditingView);
+        pEditingView->SetLOKAuthor(u"LOK User2"_ustr);
         aArgs = comphelper::InitPropertySequence(
         {
             {"Id", uno::Any(OUString::createFromAscii(aCommentId))},
             {"Text", uno::Any(OUString("Edited comment"))},
-            {"Author", uno::Any(OUString("LOK User2"))},
         });
         dispatchCommand(mxComponent, ".uno:EditAnnotation", aArgs);
 
@@ -2906,12 +2910,12 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCommentCellCopyPaste)
         lcl_typeCharsInCell("ABC", 0, 0, pTabViewShell, pModelObj); // Type "ABC" in A1
 
         pTabViewShell->SetCursor(1, 1);
+        pTabViewShell->SetLOKAuthor(u"LOK Client"_ustr);
 
         // Add a new comment
         uno::Sequence<beans::PropertyValue> aArgs(comphelper::InitPropertySequence(
         {
             {"Text", uno::Any(OUString("LOK Comment Cell B2"))},
-            {"Author", uno::Any(OUString("LOK Client"))},
         }));
         dispatchCommand(mxComponent, ".uno:InsertAnnotation", aArgs);
 

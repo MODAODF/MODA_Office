@@ -2604,9 +2604,13 @@ void ScCellShell::ExecuteEdit( SfxRequest& rReq )
                         SetTabNoAndCursor( GetViewData(), aCellId );
                     }
 
+                    const OUString* pAuthor = pAuthorItem ? &pAuthorItem->GetValue() : nullptr;
+                    if (comphelper::LibreOfficeKit::isActive())
+                        pAuthor = &pTabViewShell->GetLOKAuthor();
+
                     ScAddress aPos( GetViewData().GetCurX(), GetViewData().GetCurY(), GetViewData().GetTabNo() );
                     pTabViewShell->ReplaceNote( aPos, pTextItem->GetValue(),
-                                                pAuthorItem ? &pAuthorItem->GetValue() : nullptr,
+                                                pAuthor,
                                                 pDateItem ? &pDateItem->GetValue() : nullptr );
                 }
                 else if (!comphelper::LibreOfficeKit::isActive() || comphelper::LibreOfficeKit::isTiledAnnotations())
