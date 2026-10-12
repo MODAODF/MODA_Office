@@ -65,6 +65,7 @@
 #include <docuno.hxx>
 
 #include <docsh.hxx>
+#include <datamapper.hxx>
 #include "docshimp.hxx"
 #include <docfunc.hxx>
 #include <scres.hrc>
@@ -195,6 +196,14 @@ void ScDocShell::ReloadAllLinks()
     }
 
     m_pDocument->UpdateAreaLinks();
+
+    // This branch updates only selected link classes above. Refresh data mappings
+    // explicitly after AllowLinkUpdate(), including the infobar button path.
+    if (m_pDocument->HasDataProviderMappings())
+    {
+        for (auto& rSource : m_pDocument->GetExternalDataMapper().getDataSources())
+            rSource.refresh(m_pDocument.get(), true);
+    }
 }
 
 IMPL_LINK( ScDocShell, ReloadAllLinksHdl, weld::Button&, rButton, void )
@@ -562,6 +571,7 @@ void ScDocShell::Execute( SfxRequest& rReq )
                             rHelpBtn.set_label(GetStandardText(StandardButtonType::Help).replaceFirst("~", ""));
                             rHelpBtn.connect_clicked(LINK(nullptr, LinkHelp, DispatchHelpLinksHdl));
                             weld::Button& rBtn = pInfoBar->addButton();
+                            rBtn.set_buildable_name(u"allowupdating"_ustr);
                             rBtn.set_label(ScResId(STR_ENABLE_CONTENT));
                             rBtn.set_tooltip_text(ScResId(STR_ENABLE_CONTENT_TOOLTIP));
                             rBtn.connect_clicked(LINK(this, ScDocShell, ReloadAllLinksHdl));

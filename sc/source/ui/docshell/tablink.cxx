@@ -35,6 +35,7 @@
 #include <tools/urlobj.hxx>
 #include <unotools/transliterationwrapper.hxx>
 #include <unotools/configmgr.hxx>
+#include <comphelper/embeddedobjectcontainer.hxx>
 #include <comphelper/processfactory.hxx>
 
 #include <tablink.hxx>
@@ -147,6 +148,9 @@ bool ScTableLink::Refresh(const OUString& rNewFile, const OUString& rNewFilter,
     //  load document
 
     if (rNewFile.isEmpty() || rNewFilter.isEmpty())
+        return false;
+
+    if (!pImpl->m_pDocSh->GetEmbeddedObjectContainer().getUserAllowsLinkUpdate())
         return false;
 
     OUString aNewUrl = ScGlobal::GetAbsDocName(rNewFile, pImpl->m_pDocSh);
