@@ -38,6 +38,7 @@
 #include <cppcanvas/canvas.hxx>
 #include <avmedia/mediawindow.hxx>
 #include <svx/svdobj.hxx>
+#include <svx/svdmodel.hxx>
 #include <svx/svdomedia.hxx>
 
 #include <com/sun/star/awt/XWindow.hpp>
@@ -265,6 +266,16 @@ namespace slideshow::internal
         }
 
 
+        bool ViewMediaShape::implMediaLinkAllowed() const
+        {
+            SdrObject* pObj = SdrObject::getSdrObjectFromXShape(mxShape);
+            if (!pObj)
+                return false;
+            auto* pMedia = dynamic_cast<SdrMediaObj*>(pObj);
+            return pMedia && pMedia->isLinkAllowed();
+        }
+
+
         bool ViewMediaShape::implInitialize( const ::basegfx::B2DRectangle& rBounds )
         {
             if( !mxPlayer.is() && mxShape.is() )
@@ -292,7 +303,8 @@ namespace slideshow::internal
                             {
                                 implInitializeMediaPlayer( aURL, sMimeType );
                             }
-                            else if (xPropSet->getPropertyValue("MediaURL") >>= aURL)
+                            else if ((xPropSet->getPropertyValue("MediaURL") >>= aURL)
+                                     && implMediaLinkAllowed())
                             {
                                 implInitializeMediaPlayer( aURL, sMimeType );
                             }

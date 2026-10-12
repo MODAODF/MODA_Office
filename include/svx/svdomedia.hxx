@@ -29,10 +29,12 @@ class Graphic;
 namespace sdr::contact { class ViewContactOfSdrMediaObj; }
 namespace com::sun::star::graphic { class XGraphic; }
 
+class SdrMediaLink;
 
 class SVXCORE_DLLPUBLIC SdrMediaObj final : public SdrRectObj
 {
     friend class sdr::contact::ViewContactOfSdrMediaObj;
+    friend class SdrMediaLink;
 
 private:
     // protected destructor - due to final, make private
@@ -61,6 +63,12 @@ public:
         void                        setURL(const OUString& rURL, const OUString& rReferer);
         const OUString&      getURL() const;
 
+        // An external media reference the user picked in this session is allowed on its own, in
+        // the same way as a presentation sound the user picks. A reference that arrived with the
+        // document is allowed only by the document-wide link update permission.
+        void                        setLinkAllowed(bool bAllowed);
+        bool                        isLinkAllowed() const;
+
         /// Returns the URL to the temporary extracted media file.
         const OUString&      getTempURL() const;
 
@@ -78,6 +86,11 @@ public:
 private:
         void                mediaPropertiesChanged( const ::avmedia::MediaItem& rNewState );
         virtual std::unique_ptr<sdr::contact::ViewContact> CreateObjectSpecificViewContact() override;
+
+        virtual void handlePageChange(SdrPage* pOldPage, SdrPage* pNewPage) override;
+        void ImpRegisterLink();
+        void ImpDeregisterLink();
+        void grabSnapshot(const OUString& rRealURL) const;
 
         struct Impl;
         std::unique_ptr<Impl> m_xImpl;

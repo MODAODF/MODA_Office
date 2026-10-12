@@ -140,6 +140,7 @@ bool SwTextShell::InsertMediaDlg( SfxRequest const & rReq )
             *rSh.GetDoc()->getIDocumentDrawModelAccess().GetDrawModel(),
             tools::Rectangle(aPos, aSize));
 
+        pObj->setLinkAllowed(true);
         pObj->setURL( realURL, "" );
         rSh.EnterStdMode();
         rSh.SwFEShell::InsertDrawObj( *pObj, aPos );

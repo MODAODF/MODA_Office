@@ -418,6 +418,10 @@ bool DrawDocShell::ImportFrom(SfxMedium &rMedium,
         mpDoc->SetDefaultTabulator( 2540 );
     }
 
+    // References arriving with a document require link-update approval.
+    if (!xInsertPosition.is())
+        getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
+
     const bool bRet = SfxObjectShell::ImportFrom(rMedium, xInsertPosition);
 
     SfxItemSet& rSet = rMedium.GetItemSet();
