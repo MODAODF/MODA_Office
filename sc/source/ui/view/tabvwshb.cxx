@@ -155,6 +155,9 @@ public:
 
 void ScTabViewShell::ActivateObject(SdrOle2Obj* pObj, sal_Int32 nVerb)
 {
+    if (IsLokReadOnlyView())
+        return;
+
     // Do not leave the hint message box on top of the object
     RemoveHintWindow();
 
