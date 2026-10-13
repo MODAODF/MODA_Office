@@ -34,6 +34,7 @@
 
 #include <tools/poly.hxx>
 #include <sal/log.hxx>
+#include <comphelper/scripturl.hxx>
 #include <o3tl/string_view.hxx>
 #include <osl/diagnose.h>
 
@@ -3582,10 +3583,8 @@ namespace
 {
     bool DispatchableCommand(std::u16string_view rName)
     {
-        return o3tl::starts_with(rName, u".uno")  ||
-               o3tl::starts_with(rName, u"slot:")  ||
-               o3tl::starts_with(rName, u"macro:")  ||
-               o3tl::starts_with(rName, u"vnd.sun.star.script");
+        return o3tl::starts_with(rName, u".uno") || o3tl::starts_with(rName, u"slot:")
+               || comphelper::isScriptURL(rName);
     }
 }
 
