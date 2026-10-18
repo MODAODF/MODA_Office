@@ -2909,7 +2909,6 @@ static LibreOfficeKitDocument* lo_documentLoadWithOptions(LibreOfficeKit* pThis,
             if (aFormatter.IsNumberFormat(aMacroSecurityLevel, nFormat, nNumber))
                 nMacroSecurityLevel = static_cast<int>(nNumber);
         }
-        SvtSecurityOptions::SetMacroSecurityLevel(nMacroSecurityLevel);
 
         OUString aClientVisibleArea = extractParameter(aOptions, u"ClientVisibleArea");
         if (!aClientVisibleArea.isEmpty())
@@ -2949,6 +2948,10 @@ static LibreOfficeKitDocument* lo_documentLoadWithOptions(LibreOfficeKit* pThis,
             xChanges->commit();
         }
 #endif
+        // With macros disabled the requested level is ignored and the default level applies.
+        if (nMacroExecMode == document::MacroExecMode::NEVER_EXECUTE)
+            nMacroSecurityLevel = 1;
+        SvtSecurityOptions::SetMacroSecurityLevel(nMacroSecurityLevel);
 
         // set AsTemplate explicitly false to be able to load template files
         // as regular files, otherwise we cannot save them; it will try
