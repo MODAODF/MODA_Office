@@ -276,6 +276,7 @@ void CPropertyHdl::LoadProperties( CMetaInfoReader *pMetaInfoReader )
 {
     OutputDebugStringFormatW( L"CPropertyHdl: LoadProperties\n" );
     PROPVARIANT propvarValues;
+    PropVariantInit( &propvarValues );
 
     for ( UINT i = 0; i < UINT(gPropertyTableSize); ++i )
     {
@@ -292,6 +293,7 @@ void CPropertyHdl::LoadProperties( CMetaInfoReader *pMetaInfoReader )
             }
         }
     }
+    PropVariantClear( &propvarValues );
 }
 
 //                              CClassFactory
