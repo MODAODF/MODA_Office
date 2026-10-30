@@ -161,7 +161,7 @@ OUString PDFName::getFilteredName() const
     unsigned int nLen = m_aName.getLength();
     for( unsigned int i = 0; i < nLen; i++ )
     {
-        if( (i < nLen - 3) && pStr[i] == '#' )
+        if( (i + 2 < nLen) && pStr[i] == '#' )
         {
             char rResult = 0;
             i++;
