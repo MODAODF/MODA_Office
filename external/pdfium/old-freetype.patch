@@ -1,28 +1,28 @@
 --- core/fxge/cfx_face.cpp
 +++ core/fxge/cfx_face.cpp
-@@ -1019,7 +1019,10 @@
-   }
+@@ -1385,7 +1385,10 @@
  #endif  // defined(PDF_ENABLE_FONTATIONS)
+ #if defined(PDF_ENABLE_FREETYPE)
    const auto* fontglyph = GetRec()->glyph;
 +// FreeType 2.9 has no glyph_index member
 +#if FREETYPE_MAJOR > 2 || (FREETYPE_MAJOR == 2 && FREETYPE_MINOR >= 10)
    DCHECK_EQ(glyph_index, fontglyph->glyph_index);
 +#endif
    return NormalizeFontMetric(fontglyph->metrics.horiAdvance, GetUnitsPerEm());
- }
- 
-@@ -1090,7 +1093,7 @@
-     return static_cast<int>(skrifa_font_->font->name_index(name));
+ #endif  // defined(PDF_ENABLE_FREETYPE)
+   NOTREACHED();
+@@ -1507,7 +1510,7 @@
+   if (!GetRec()) {
+     return 0;
    }
- #endif  // defined(PDF_ENABLE_FONTATIONS)
 -  return FT_Get_Name_Index(GetRec(), name);
 +  return FT_Get_Name_Index(GetRec(), const_cast<char*>(name));
+ #endif  // defined(PDF_ENABLE_FREETYPE)
+   NOTREACHED();
  }
- 
- int CFX_Face::LoadGlyph(uint32_t glyph_index, bool scale) {
-@@ -1231,7 +1234,10 @@
-   }
+@@ -1698,7 +1701,10 @@
  #endif  // defined(PDF_ENABLE_FONTATIONS)
+ #if defined(PDF_ENABLE_FREETYPE)
    const auto* glyph = GetRec()->glyph;
 +// FreeType 2.9 has no glyph_index member
 +#if FREETYPE_MAJOR > 2 || (FREETYPE_MAJOR == 2 && FREETYPE_MINOR >= 10)
