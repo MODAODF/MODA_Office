@@ -96,6 +96,11 @@ void cppuhelper::detail::loadOnlyLoadedLibraries()
     g_bOnlyLoadedLibraries.store(true);
 }
 
+bool cppuhelper::detail::onlyLoadedLibraries()
+{
+    return g_bOnlyLoadedLibraries.load();
+}
+
 #endif
 
 css::uno::Environment cppuhelper::detail::getEnvironment(
