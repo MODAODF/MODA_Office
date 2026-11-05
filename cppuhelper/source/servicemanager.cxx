@@ -2013,6 +2013,9 @@ void cppuhelper::ServiceManager::preloadImplementations() {
                              OUString::createFromAscii(it.mpTo),
                              OUString::createFromAscii(it.mpPurpose)));
     }
+
+    // Everything the process needs is loaded now.
+    cppuhelper::detail::loadOnlyLoadedLibraries();
 #endif
 }
 

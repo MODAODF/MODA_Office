@@ -36,6 +36,10 @@ void loadSharedLibComponentFactory(
     WrapperConstructorFn * constructorFunction,
     css::uno::Reference<css::uno::XInterface> * factory);
 
+// From now on, refuse to load a component library that is not already loaded. There is no way
+// to turn this off again.
+void loadOnlyLoadedLibraries();
+
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
