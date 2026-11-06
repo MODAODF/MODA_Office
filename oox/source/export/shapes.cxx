@@ -1579,6 +1579,9 @@ static void lcl_FlipHFlipV(tools::Polygon aPoly, sal_Int32 nAngle, bool& rFlipH,
 
 static sal_Int32 lcl_GetAngle(tools::Polygon aPoly)
 {
+    if (aPoly.GetSize() < 2)
+        return 0;
+
     sal_Int32 nAngle;
     Point aStartPoint = aPoly[0];
     Point aEndPoint = aPoly[aPoly.GetSize() - 1];
