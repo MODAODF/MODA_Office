@@ -20,6 +20,7 @@
 #include <comphelper/string.hxx>
 #include <comphelper/hash.hxx>
 #include <editeng/eeitem.hxx>
+#include <editeng/flditem.hxx>
 #include <editeng/editids.hrc>
 #include <editeng/editobj.hxx>
 #include <editeng/editview.hxx>
@@ -36,6 +37,7 @@
 #include <comphelper/sequenceashashmap.hxx>
 #include <svx/unoapi.hxx>
 #include <svx/svdotable.hxx>
+#include <svx/svdview.hxx>
 #include <svx/svdoutl.hxx>
 #include <unotools/datetime.hxx>
 #include <test/lokcallback.hxx>
@@ -794,6 +796,8 @@ public:
     boost::property_tree::ptree m_aCommentCallbackResult;
     OString m_ShapeSelection;
     std::map<std::string, boost::property_tree::ptree> m_aStateChanges;
+    /// The last clicked hyperlink this view was sent.
+    OString m_aHyperlinkClicked;
     TestLokCallbackWrapper m_callbackWrapper;
     bool invalidatedAll;
     int editModeOfInvalidation;
@@ -938,6 +942,11 @@ public:
 
             std::string aCommandName = it->second.get_value<std::string>();
             m_aStateChanges[aCommandName] = aTree;
+        }
+        break;
+        case LOK_CALLBACK_HYPERLINK_CLICKED:
+        {
+            m_aHyperlinkClicked = OString(pPayload);
         }
         break;
         }
@@ -4862,6 +4871,38 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesViewInvalidations)
     CPPUNIT_ASSERT_EQUAL(true, aView.invalidatedAll);
     CPPUNIT_ASSERT_EQUAL(1, aView.partOfInvalidation);
     CPPUNIT_ASSERT_EQUAL(2, aView.editModeOfInvalidation);
+}
+
+/// Puts a link to rURL at the cursor of the text being edited, with the cursor just after it.
+static void insertLinkAtCursor(SdrView* pView, const OUString& rURL)
+{
+    OutlinerView* pOutlinerView = pView->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOutlinerView);
+    pOutlinerView->InsertField(
+        SvxFieldItem(SvxURLField(rURL, u"link"_ustr, SvxURLFormat::Repr), EE_FEATURE_FIELD));
+    CPPUNIT_ASSERT(pOutlinerView->GetFieldAtSelection(/*AlsoCheckBeforeCursor=*/true));
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testOpenHyperlinkOnlyOrdinaryProtocols)
+{
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    ViewCallback aView;
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView = pViewShell->GetView();
+    SdrObject* pTitle = pViewShell->GetActualPage()->GetObj(0);
+    pView->MarkObj(pTitle, pView->GetSdrPageView());
+    pView->SdrBeginTextEdit(pTitle);
+    CPPUNIT_ASSERT(pView->GetTextEditObject());
+
+    // A link to a dispatch command is not passed to the client.
+    insertLinkAtCursor(pView, u".uno:About"_ustr);
+    pViewShell->GetViewFrame()->GetDispatcher()->Execute(SID_OPEN_HYPERLINK, SfxCallMode::SYNCHRON);
+    CPPUNIT_ASSERT(aView.m_aHyperlinkClicked.isEmpty());
+
+    // A web link is.
+    insertLinkAtCursor(pView, u"https://www.example.com/"_ustr);
+    pViewShell->GetViewFrame()->GetDispatcher()->Execute(SID_OPEN_HYPERLINK, SfxCallMode::SYNCHRON);
+    CPPUNIT_ASSERT_EQUAL("https://www.example.com/"_ostr, aView.m_aHyperlinkClicked);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

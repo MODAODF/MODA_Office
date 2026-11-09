@@ -2890,7 +2890,13 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
                 const SvxFieldItem* pFieldItem
                     = pOutView->GetFieldAtSelection(/*AlsoCheckBeforeCursor=*/true);
                 const SvxFieldData* pField = pFieldItem ? pFieldItem->GetField() : nullptr;
-                if( auto pURLField = dynamic_cast< const SvxURLField *>( pField ) )
+                if (auto pURLField = dynamic_cast<const SvxURLField*>(pField);
+                    pURLField && comphelper::LibreOfficeKit::isActive()
+                    && !pURLField->GetURL().startsWith("#"))
+                {
+                    GetViewShellBase().sendHyperlinkClicked(pURLField->GetURL());
+                }
+                else if( pURLField )
                 {
                     SfxStringItem aUrl( SID_FILE_NAME, pURLField->GetURL() );
                     SfxStringItem aTarget( SID_TARGETNAME, pURLField->GetTargetFrame() );

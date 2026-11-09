@@ -284,7 +284,7 @@ bool FuSelection::MouseButtonDown(const MouseEvent& rMEvt)
                 if (comphelper::LibreOfficeKit::isActive())
                 {
                     SfxViewShell& rSfxViewShell = mpViewShell->GetViewShellBase();
-                    rSfxViewShell.libreOfficeKitViewCallback(LOK_CALLBACK_HYPERLINK_CLICKED, aVEvt.mpURLField->GetURL().toUtf8());
+                    rSfxViewShell.sendHyperlinkClicked(aVEvt.mpURLField->GetURL());
                     return true;
                 }
 
@@ -1287,6 +1287,13 @@ bool FuSelection::HandleImageMapClick(const SdrObject* pObj, const Point& rPos)
             {
                 // Jump to Document
                 mpWindow->ReleaseMouse();
+
+                if (comphelper::LibreOfficeKit::isActive() && !pIMapObj->GetURL().startsWith("#"))
+                {
+                    mpViewShell->GetViewShellBase().sendHyperlinkClicked(pIMapObj->GetURL());
+                    return true;
+                }
+
                 SfxStringItem aStrItem(SID_FILE_NAME, pIMapObj->GetURL());
                 SfxStringItem aReferer(SID_REFERER, mpDocSh->GetMedium()->GetName());
                 SfxViewFrame* pFrame = mpViewShell->GetViewFrame();

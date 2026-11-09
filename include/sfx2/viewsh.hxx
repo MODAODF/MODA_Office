@@ -401,6 +401,10 @@ public:
     /// Invokes the registered callback, if there are any.
     virtual void libreOfficeKitViewCallback(int nType, const OString& pPayload) const override;
     virtual void libreOfficeKitViewCallbackWithViewId(int nType, const OString& pPayload, int nViewId) const override;
+    /// Sends rPayload as a clicked hyperlink, unless rURL has an exotic protocol.
+    void sendHyperlinkClicked(const OUString& rURL, const OString& rPayload) const;
+    /// Sends rURL as a clicked hyperlink, unless it has an exotic protocol.
+    void sendHyperlinkClicked(const OUString& rURL) const;
     virtual void libreOfficeKitViewInvalidateTilesCallback(const tools::Rectangle* pRect, int nPart, int nMode) const override;
     virtual void libreOfficeKitViewUpdatedCallback(int nType) const override;
     virtual void libreOfficeKitViewUpdatedCallbackPerViewId(int nType, int nViewId, int nSourceViewId) const override;

@@ -3365,6 +3365,21 @@ void SfxViewShell::libreOfficeKitViewCallback(int nType, const OString& pPayload
             << lokCallbackTypeToString(nType) << ": [" << pPayload << ']');
 }
 
+void SfxViewShell::sendHyperlinkClicked(const OUString& rURL, const OString& rPayload) const
+{
+    if (INetURLObject(rURL).IsExoticProtocol())
+    {
+        SAL_WARN("sfx.view", "SfxViewShell::sendHyperlinkClicked ignoring: " << rURL);
+        return;
+    }
+    libreOfficeKitViewCallback(LOK_CALLBACK_HYPERLINK_CLICKED, rPayload);
+}
+
+void SfxViewShell::sendHyperlinkClicked(const OUString& rURL) const
+{
+    sendHyperlinkClicked(rURL, rURL.toUtf8());
+}
+
 void SfxViewShell::libreOfficeKitViewUpdatedCallback(int nType) const
 {
     if (ignoreLibreOfficeKitViewCallback(nType, pImpl.get()))
