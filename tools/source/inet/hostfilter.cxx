@@ -15,20 +15,22 @@
 static std::regex g_AllowedHostsRegex("");
 static OUString g_ExceptVerifyHost;
 static bool g_AllowedHostsSet = false;
+static bool g_AllowlistConfigured = false;
 
 void HostFilter::setAllowedHostsRegex(const char* sAllowedRegex)
 {
-    g_AllowedHostsSet = sAllowedRegex && sAllowedRegex[0] != '\0';
+    g_AllowlistConfigured = sAllowedRegex != nullptr;
+    g_AllowedHostsSet = g_AllowlistConfigured && sAllowedRegex[0] != '\0';
     if (g_AllowedHostsSet)
         g_AllowedHostsRegex = sAllowedRegex;
 }
 
 bool HostFilter::isForbidden(const OUString& rHost)
 {
-    if (!g_AllowedHostsSet)
+    if (!g_AllowlistConfigured)
         return false;
 
-    return !std::regex_match(rHost.toUtf8().getStr(), g_AllowedHostsRegex);
+    return !g_AllowedHostsSet || !std::regex_match(rHost.toUtf8().getStr(), g_AllowedHostsRegex);
 }
 
 void HostFilter::setExemptVerifyHost(const OUString& rExemptVerifyHost)
