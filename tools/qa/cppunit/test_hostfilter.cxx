@@ -28,6 +28,7 @@ public:
     void testMultiplePaths();
     void testEncodedFileUrl();
     void testParentDirectorySegments();
+    void testDocumentHost();
 
     CPPUNIT_TEST_SUITE(TestHostFilter);
     CPPUNIT_TEST(testHostAllowlistStates);
@@ -39,6 +40,7 @@ public:
     CPPUNIT_TEST(testMultiplePaths);
     CPPUNIT_TEST(testEncodedFileUrl);
     CPPUNIT_TEST(testParentDirectorySegments);
+    CPPUNIT_TEST(testDocumentHost);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -135,6 +137,33 @@ void TestHostFilter::testParentDirectorySegments()
     CPPUNIT_ASSERT(HostFilter::isFileUrlForbidden(u"file:///tmp/docs/../other/sheet.ods"_ustr));
     // .. segments that stay within the allowed directory are permitted
     CPPUNIT_ASSERT(!HostFilter::isFileUrlForbidden(u"file:///tmp/docs/sub/../sheet.ods"_ustr));
+}
+
+void TestHostFilter::testDocumentHost()
+{
+    // The host the document came from is allowed, along with the list.
+    HostFilter::setAllowedHostsRegex("data\\.example");
+    HostFilter::setDocumentHost(u"wopi.example"_ustr);
+    CPPUNIT_ASSERT(!HostFilter::isForbidden(u"wopi.example"_ustr));
+    CPPUNIT_ASSERT(!HostFilter::isForbidden(u"WOPI.Example"_ustr));
+    CPPUNIT_ASSERT(!HostFilter::isForbidden(u"data.example"_ustr));
+    CPPUNIT_ASSERT(HostFilter::isForbidden(u"other.example"_ustr));
+    CPPUNIT_ASSERT(HostFilter::isForbidden(u"wopi.example.other"_ustr));
+
+    // An empty list allows only the host the document came from.
+    HostFilter::setAllowedHostsRegex("");
+    CPPUNIT_ASSERT(!HostFilter::isForbidden(u"wopi.example"_ustr));
+    CPPUNIT_ASSERT(HostFilter::isForbidden(u"data.example"_ustr));
+
+    // With no list, every host stays allowed.
+    HostFilter::setAllowedHostsRegex(nullptr);
+    CPPUNIT_ASSERT(!HostFilter::isForbidden(u"other.example"_ustr));
+
+    HostFilter::setDocumentHost(OUString());
+    HostFilter::setAllowedHostsRegex("");
+    CPPUNIT_ASSERT(HostFilter::isForbidden(u"wopi.example"_ustr));
+
+    HostFilter::setAllowedHostsRegex(nullptr);
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(TestHostFilter);

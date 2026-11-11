@@ -22,6 +22,10 @@ public:
 
     static bool isForbidden(const OUString& rHost);
 
+    /// The host name of the server the document was loaded from. When an allowlist is set, this
+    /// host is allowed as well, compared without regard to ASCII case. Empty means no such host.
+    static void setDocumentHost(const OUString& rDocumentHost);
+
     static void setExemptVerifyHost(const OUString& rExemptVerifyHost);
 
     static bool isExemptVerifyHost(const std::u16string_view rHost);

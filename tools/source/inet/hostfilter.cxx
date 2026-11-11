@@ -14,6 +14,7 @@
 
 static std::regex g_AllowedHostsRegex("");
 static OUString g_ExceptVerifyHost;
+static OUString g_DocumentHost;
 static bool g_AllowedHostsSet = false;
 static bool g_AllowlistConfigured = false;
 
@@ -25,9 +26,14 @@ void HostFilter::setAllowedHostsRegex(const char* sAllowedRegex)
         g_AllowedHostsRegex = sAllowedRegex;
 }
 
+void HostFilter::setDocumentHost(const OUString& rDocumentHost) { g_DocumentHost = rDocumentHost; }
+
 bool HostFilter::isForbidden(const OUString& rHost)
 {
     if (!g_AllowlistConfigured)
+        return false;
+
+    if (!g_DocumentHost.isEmpty() && rHost.equalsIgnoreAsciiCase(g_DocumentHost))
         return false;
 
     return !g_AllowedHostsSet || !std::regex_match(rHost.toUtf8().getStr(), g_AllowedHostsRegex);
