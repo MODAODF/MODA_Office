@@ -1761,7 +1761,8 @@ void SwHTMLParser::InsertLink()
 
         if( !sHRef.isEmpty() && sRel.equalsIgnoreAsciiCase( "STYLESHEET" ) &&
             ( sType.isEmpty() ||
-              o3tl::equalsAscii(o3tl::getToken(sType, 0,';'), sCSS_mimetype) ) )
+              o3tl::equalsAscii(o3tl::getToken(sType, 0,';'), sCSS_mimetype) ) &&
+            m_xDoc->AllowAccessLink() )
         {
             if( GetMedium() )
             {
