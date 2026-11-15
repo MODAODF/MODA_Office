@@ -58,7 +58,6 @@
 
 #include <comphelper/basicio.hxx>
 #include <comphelper/property.hxx>
-#include <comphelper/scripturl.hxx>
 #include <comphelper/seqstream.hxx>
 #include <comphelper/sequence.hxx>
 #include <connectivity/dbtools.hxx>
@@ -67,7 +66,6 @@
 #include <comphelper/types.hxx>
 #include <rtl/math.hxx>
 #include <rtl/tencinfo.h>
-#include <sfx2/objsh.hxx>
 #include <svl/inettype.hxx>
 #include <tools/datetime.hxx>
 #include <tools/debug.hxx>
@@ -2163,8 +2161,11 @@ void ODatabaseForm::submit_impl(const Reference<XControl>& Control, const css::a
 
     if (!xModel.is())
         return;
-    if (comphelper::isScriptURL(aURLStr) && !SfxObjectShell::isDocumentScriptAllowed(aURLStr, xModel))
-        return;
+    {
+        SolarMutexGuard aGuard;
+        if (!isFormURLAllowed(aURLStr, xModel))
+            return;
+    }
     Reference< XFrame >  xFrame = xModel->getCurrentController()->getFrame();
     if (!xFrame.is())
         return;
