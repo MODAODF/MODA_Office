@@ -1315,6 +1315,8 @@ void SwHTMLParser::NewForm( bool bAppend )
     aTmp <<= aAction;
     xFormPropSet->setPropertyValue("TargetURL",
                                     aTmp );
+    if (INetURLObject(aAction).IsExoticProtocol())
+        NotifyMacroEventRead();
 
     aTmp <<= nMethod;
     xFormPropSet->setPropertyValue("SubmitMethod",
