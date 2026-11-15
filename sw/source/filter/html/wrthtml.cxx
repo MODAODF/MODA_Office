@@ -770,7 +770,7 @@ static void lcl_html_OutSectionStartTag( SwHTMLWriter& rHTMLWrt,
         OUString aFilter( aFName.getToken(0, sfx2::cTokenSeparator, nIdx) );
         OUString aSection( aFName.getToken(0, sfx2::cTokenSeparator, nIdx) );
 
-        OUString aEncURL( URIHelper::simpleNormalizedMakeRelative(rHTMLWrt.GetBaseURL(), aURL ) );
+        OUString aEncURL( rHTMLWrt.normalizeURL(aURL) );
         sal_Unicode cDelim = 255U;
         bool bURLContainsDelim = (-1 != aEncURL.indexOf( cDelim ) );
 
@@ -1355,6 +1355,13 @@ void SwHTMLWriter::OutImplicitMark( std::u16string_view rMark,
     }
 }
 
+OUString SwHTMLWriter::normalizeURL(const OUString& rURL) const
+{
+    if (mpTempBaseURL)
+        return rURL;
+    return URIHelper::MakeRelative(GetBaseURL(), rURL);
+}
+
 OUString SwHTMLWriter::convertHyperlinkHRefValue(const OUString& rURL)
 {
     OUString sURL(rURL);
@@ -1381,7 +1388,7 @@ OUString SwHTMLWriter::convertHyperlinkHRefValue(const OUString& rURL)
         if (!aURL.HasError())
             sURL = aURL.GetMainURL(INetURLObject::DecodeMechanism::NONE);
     }
-    return URIHelper::simpleNormalizedMakeRelative( GetBaseURL(), sURL );
+    return normalizeURL(sURL);
 }
 
 void SwHTMLWriter::OutHyperlinkHRefValue( const OUString& rURL )
@@ -1426,7 +1433,7 @@ void SwHTMLWriter::OutBackground( const SvxBrushItem *pBrushItem, bool bGraphic 
         {
             CopyLocalFileToINet( GraphicURL );
         }
-        OUString s( URIHelper::simpleNormalizedMakeRelative( GetBaseURL(), GraphicURL));
+        OUString s( normalizeURL(GraphicURL));
         Strm().WriteOString(" " OOO_STRING_SVTOOLS_HTML_O_background "=\"" );
         HTMLOutFuncs::Out_String( Strm(), s );
         Strm().WriteOString("\"");

@@ -453,6 +453,9 @@ public:
     void OutImplicitMark( std::u16string_view rMark, const char *pMarkType );
 
     OUString convertHyperlinkHRefValue(const OUString& rURL);
+    /// Returns the URL relative to the base URL of the export. With a temporary base URL the URL
+    /// is returned as it is, because the export then has no location of its own.
+    OUString normalizeURL(const OUString& rURL) const;
 
     void OutHyperlinkHRefValue( const OUString& rURL );
 

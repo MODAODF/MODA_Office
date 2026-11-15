@@ -1268,8 +1268,7 @@ SwHTMLWriter& OutHTML_FrameFormatOLENode( SwHTMLWriter& rWrt, const SwFrameForma
         aAny = xSet->getPropertyValue("PluginURL");
         if( (aAny >>= aStr) && !aStr.isEmpty() )
         {
-            aURL = URIHelper::simpleNormalizedMakeRelative( rWrt.GetBaseURL(),
-                      aStr);
+            aURL = rWrt.normalizeURL(aStr);
         }
 
         if( !aURL.isEmpty() )
@@ -1317,7 +1316,7 @@ SwHTMLWriter& OutHTML_FrameFormatOLENode( SwHTMLWriter& rWrt, const SwFrameForma
         aAny = xSet->getPropertyValue("AppletCodeBase");
         if( (aAny >>= aCd) && !aCd.isEmpty() )
         {
-            OUString sCodeBase( URIHelper::simpleNormalizedMakeRelative(rWrt.GetBaseURL(), aCd) );
+            OUString sCodeBase( rWrt.normalizeURL(aCd) );
             if( !sCodeBase.isEmpty() )
             {
                 sOut.append(" " OOO_STRING_SVTOOLS_HTML_O_codebase "=\"");
@@ -1539,7 +1538,7 @@ static void OutHTMLGraphic(SwHTMLWriter& rWrt, const SwFrameFormat& rFrameFormat
 
 static void OutHTMLStartObject(SwHTMLWriter& rWrt, const OUString& rFileName, const OUString& rFileType)
 {
-    OUString aFileName = URIHelper::simpleNormalizedMakeRelative(rWrt.GetBaseURL(), rFileName);
+    OUString aFileName = rWrt.normalizeURL(rFileName);
 
     if (rWrt.IsLFPossible())
         rWrt.OutNewLine();

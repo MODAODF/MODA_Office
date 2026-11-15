@@ -3188,8 +3188,7 @@ static SwHTMLWriter& OutCSS1_SvxBrush( SwHTMLWriter& rWrt, const SfxPoolItem& rH
             else
             {
                 sOut += OStringToOUString(sCSS1_url, RTL_TEXTENCODING_ASCII_US)+
-                     "(" +  URIHelper::simpleNormalizedMakeRelative(rWrt.GetBaseURL(),
-                             aLink) + ")";
+                     "(" +  rWrt.normalizeURL(aLink) + ")";
             }
 
             if( !pRepeat.empty() )

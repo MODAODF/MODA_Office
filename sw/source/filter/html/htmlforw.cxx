@@ -468,7 +468,7 @@ void SwHTMLWriter::OutForm( bool bOn,
             sOut += " " OOO_STRING_SVTOOLS_HTML_O_action "=\"";
             Strm().WriteOString( sOut );
             OUString aURL
-                = URIHelper::simpleNormalizedMakeRelative( GetBaseURL(), *s);
+                = normalizeURL(*s);
             HTMLOutFuncs::Out_String( Strm(), aURL );
             sOut = "\""_ostr;
         }
@@ -968,7 +968,7 @@ SwHTMLWriter& OutHTML_DrawFrameFormatAsControl( SwHTMLWriter& rWrt,
                 rWrt.Strm().WriteOString( sOut );
 
                 HTMLOutFuncs::Out_String( rWrt.Strm(),
-                            URIHelper::simpleNormalizedMakeRelative( rWrt.GetBaseURL(), *s) );
+                            rWrt.normalizeURL(*s) );
                 sOut = "\""_ostr;
             }
         }

@@ -1251,7 +1251,7 @@ SwHTMLWriter& OutHTML_ImageStart( HtmlWriter& rHtml, SwHTMLWriter& rWrt, const S
 
     OUString aGraphicURL( rGraphicURL );
     if( !rWrt.mbEmbedImages && !HTMLOutFuncs::PrivateURLToInternalImg(aGraphicURL) && !rWrt.mpTempBaseURL )
-        aGraphicURL = URIHelper::simpleNormalizedMakeRelative( rWrt.GetBaseURL(), aGraphicURL);
+        aGraphicURL = rWrt.normalizeURL(aGraphicURL);
 
     const SfxItemSet& rItemSet = rFrameFormat.GetAttrSet();
 
@@ -1511,7 +1511,7 @@ SwHTMLWriter& OutHTML_BulletImage( SwHTMLWriter& rWrt,
     if(!aLink.isEmpty())
     {
         if( !HTMLOutFuncs::PrivateURLToInternalImg(aLink) )
-            aLink = URIHelper::simpleNormalizedMakeRelative( rWrt.GetBaseURL(), aLink);
+            aLink = rWrt.normalizeURL(aLink);
     }
 
     OStringBuffer sOut;
@@ -1772,7 +1772,7 @@ static void OutHTML_ImageOLEStart(SwHTMLWriter& rWrt, const Graphic& rGraphic,
         SAL_WARN("sw.html", "SwReqIfReader::WrapGraphicInRtf() failed");
 
     // Refer to this data.
-    aFileName = URIHelper::simpleNormalizedMakeRelative(rWrt.GetBaseURL(), aFileName);
+    aFileName = rWrt.normalizeURL(aFileName);
     rWrt.Strm().WriteOString(
         Concat2View("<" + rWrt.GetNamespace() + OOO_STRING_SVTOOLS_HTML_object));
     rWrt.Strm().WriteOString(Concat2View(" data=\"" + aFileName.toUtf8() + "\""));
