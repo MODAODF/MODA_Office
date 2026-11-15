@@ -489,7 +489,9 @@ CPPUNIT_TEST_FIXTURE(Test, testNegativePageBorder)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf148494)
 {
-    loadAndSave("tdf148494.docx");
+    createSwDoc("tdf148494.docx");
+    CPPUNIT_ASSERT(getSwDocShell()->GetMacroCallsSeenWhileLoading());
+    save("Office Open XML Text");
 
     xmlDocUniquePtr pXmlDoc = parseExport("word/document.xml");
 

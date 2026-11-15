@@ -126,6 +126,7 @@
 #include <unotools/configmgr.hxx>
 #include <unotools/mediadescriptor.hxx>
 #include <comphelper/diagnose_ex.hxx>
+#include <comphelper/documentinfo.hxx>
 #include <sal/log.hxx>
 #include <o3tl/string_view.hxx>
 #include <com/sun/star/drawing/FillStyle.hpp>
@@ -8005,6 +8006,8 @@ void DomainMapper_Impl::CloseFieldCommand()
                             OUString sMacro = sCommand.getToken(0, ' ', nIndex);
                             xFieldProperties->setPropertyValue(
                                     getPropertyName(PROP_MACRO_NAME), uno::Any( sMacro ));
+                            if (!sMacro.isEmpty())
+                                comphelper::DocumentInfo::notifyMacroEventRead(m_xTextDocument);
                         }
 
                         //extract quick help text
