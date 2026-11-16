@@ -486,7 +486,7 @@ ConvErr ExcelToSc8::Convert( std::unique_ptr<ScTokenArray>& rpTokArray, XclImpSt
                 {
                     if (pName->IsMacro())
                         // user-defined macro name.
-                        aStack << aPool.Store(ocMacro, pName->GetXclName());
+                        aStack << StoreMacroCall(pName->GetXclName());
                     else
                         aStack << aPool.StoreName(nUINT16, pName->IsGlobal() ? -1 : pName->GetScTab());
                 }
@@ -677,7 +677,7 @@ ConvErr ExcelToSc8::Convert( std::unique_ptr<ScTokenArray>& rpTokArray, XclImpSt
                         if (pName->GetScRangeData())
                             aStack << aPool.StoreName( nNameIdx, pName->IsGlobal() ? -1 : pName->GetScTab());
                         else
-                            aStack << aPool.Store(ocMacro, pName->GetXclName());
+                            aStack << StoreMacroCall(pName->GetXclName());
                     }
                 }
                 else if( const XclImpExtName* pExtName = rLinkMan.GetExternName( nXtiIndex, nNameIdx ) )

@@ -35,6 +35,7 @@
 #include <xiname.hxx>
 #include <xistyle.hxx>
 #include <documentimport.hxx>
+#include <docsh.hxx>
 
 using ::std::vector;
 
@@ -527,7 +528,7 @@ ConvErr ExcelToSc::Convert( std::unique_ptr<ScTokenArray>& pResult, XclImpStream
                 }
                 const XclImpName* pName = GetNameManager().GetName( nUINT16 );
                 if(pName && !pName->GetScRangeData())
-                    aStack << aPool.Store( ocMacro, pName->GetXclName() );
+                    aStack << StoreMacroCall( pName->GetXclName() );
                 else
                     aStack << aPool.StoreName(nUINT16, -1);
             }
@@ -1522,6 +1523,13 @@ void ExcelToSc::GetAbsRefs( ScRangeList& rRangeList, XclImpStream& rStrm, std::s
         rStrm.Ignore( nSeek );
     }
     rStrm.Seek( nEndPos );
+}
+
+TokenId ExcelToSc::StoreMacroCall( const OUString& rName )
+{
+    if (ScDocShell* pDocShell = GetDocShell())
+        pDocShell->SetMacroCallsSeenWhileLoading();
+    return aPool.Store(ocMacro, rName);
 }
 
 void ExcelToSc::DoMulArgs( DefTokenId eId, sal_uInt8 nCnt )
