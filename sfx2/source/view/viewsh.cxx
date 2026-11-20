@@ -4049,9 +4049,18 @@ void SfxViewShell::setBlockedCommandList(const char* blockedCommandList)
     }
 }
 
-bool SfxViewShell::isBlockedCommand(OUString command) const
+// The dispatcher finds a command by its name in any letter case.
+static bool containsIgnoreAsciiCase(const std::unordered_set<OUString>& rList,
+                                    std::u16string_view aCommand)
 {
-    return mvLOKBlockedCommandList.find(command) != mvLOKBlockedCommandList.end();
+    return std::any_of(rList.begin(), rList.end(),
+                       [aCommand](const OUString& rEntry)
+                       { return rEntry.equalsIgnoreAsciiCase(aCommand); });
+}
+
+bool SfxViewShell::isBlockedCommand(std::u16string_view command) const
+{
+    return containsIgnoreAsciiCase(mvLOKBlockedCommandList, command);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
