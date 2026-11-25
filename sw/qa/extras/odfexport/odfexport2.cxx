@@ -26,6 +26,7 @@
 #include <com/sun/star/text/XTextTable.hpp>
 #include <com/sun/star/text/XTextTablesSupplier.hpp>
 #include <com/sun/star/util/XRefreshable.hpp>
+#include <tools/urlobj.hxx>
 #include <unotools/localedatawrapper.hxx>
 #include <unotools/streamwrap.hxx>
 #include <comphelper/processfactory.hxx>
@@ -1500,6 +1501,24 @@ CPPUNIT_TEST_FIXTURE(Test, testMsWordUlTrailSpace)
         CPPUNIT_ASSERT_EQUAL(uno::Any(false),
                              xSettings->getPropertyValue(u"MsWordUlTrailSpace"_ustr));
     }
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testFloatingFrameURLRelative)
+{
+    // A floating frame showing a file beside the document links to it relative to the document.
+    // The link is relative to content.xml inside the package, so it starts with "../".
+    createSwDoc();
+    INetURLObject aFrameURL(maTempFile.GetURL());
+    aFrameURL.setName(u"pages");
+    aFrameURL.insertName(u"page one.html");
+    uno::Sequence<beans::PropertyValue> aArgs(comphelper::InitPropertySequence(
+        { { "URL", uno::Any(aFrameURL.GetMainURL(INetURLObject::DecodeMechanism::NONE)) } }));
+    dispatchCommand(mxComponent, u".uno:InsertObjectFloatingFrame"_ustr, aArgs);
+
+    save(TestFilter::ODT);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+    assertXPath(pXmlDoc, "//draw:floating-frame"_ostr, "href"_ostr, u"../pages/page%20one.html"_ustr);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
