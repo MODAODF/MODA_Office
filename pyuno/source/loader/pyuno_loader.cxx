@@ -217,7 +217,10 @@ void pythonInit() {
     PyImport_AppendInittab( "pyuno", PyInit_pyuno );
 
 #if HAVE_FEATURE_READONLY_INSTALLSET
-    config.write_bytecode = 0;
+    // Py_Initialize() reads the legacy flag before initializing the interpreter.
+SAL_WNODEPRECATED_DECLARATIONS_PUSH
+    Py_DontWriteBytecodeFlag = 1;
+SAL_WNODEPRECATED_DECLARATIONS_POP
 #endif
 
     // initialize python
