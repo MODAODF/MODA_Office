@@ -162,6 +162,10 @@ $(call gb_ExternalProject_get_state_target,python3,packages) : $(call gb_Externa
 	cp -r $(call gb_UnpackedTarball_get_dir,python3)/Lib/_distutils_hack $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/site-packages/
 	cp -r $(call gb_UnpackedTarball_get_dir,python3)/Lib/pip $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/site-packages/
 
+# Copying the pip and setuptools packages does not install command-line scripts.
+python3_optional_scripts := easy_install-$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR) \
+	pip$(PYTHON_VERSION_MAJOR) pip$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)
+
 # rule to allow relocating the whole framework, removing reference to buildinstallation directory
 # also scripts are not allowed to be signed as executables (with extended attributes), but need to
 # be treated as data/put into Resources folder, see also
@@ -171,13 +175,13 @@ $(call gb_ExternalProject_get_state_target,python3,fixscripts) : $(call gb_Exter
 	$(COMMAND_ECHO)cd $(python3_fw_prefix)/bin/ && \
 	for file in \
 		2to3-$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR) \
-		easy_install-$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR) \
 		idle$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR) \
-		pip$(PYTHON_VERSION_MAJOR) \
-		pip$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR) \
 		pydoc$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR) \
 		python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)-config \
-	; do { rm "$$file" && $(gb_AWK) '\
+		$(notdir $(wildcard $(addprefix $(python3_fw_prefix)/bin/,$(python3_optional_scripts)))) \
+	; do \
+		if test -L "$$file" && test "$$file" -ef "../Resources/$$file"; then continue; fi; \
+		$(gb_AWK) '\
 		BEGIN {print "#!/usr/bin/env bash\n\
 origpath=$$(pwd)\n\
 bindir=$$(cd $$(dirname \"$$0\") ; pwd)\n\
@@ -185,8 +189,9 @@ cd \"$$origpath\"\n\
 \"$$bindir/../Resources/Python.app/Contents/MacOS/LibreOfficePython\" - $$@ <<EOF"} \
 		FNR==1{next} \
 		      {print} \
-		END   {print "EOF"}' > "../Resources/$$file" ; } < "$$file" && \
-	chmod +x "../Resources/$$file" && ln -s "../Resources/$$file" ; done
+		END   {print "EOF"}' < "$$file" > "../Resources/$$file" && \
+		chmod +x "../Resources/$$file" && ln -sf "../Resources/$$file" "$$file" || exit 1; \
+	done
 	touch $@
 
 $(call gb_ExternalProject_get_state_target,python3,fixinstallnames) : $(call gb_ExternalProject_get_state_target,python3,build) \
@@ -213,21 +218,10 @@ $(call gb_ExternalProject_get_state_target,python3,executables) : $(call gb_Exte
 
 $(call gb_ExternalProject_get_state_target,python3,removeunnecessarystuff) : $(call gb_ExternalProject_get_state_target,python3,build)
 	$(call gb_Output_announce,python3 - remove the stuff we don't need to ship,build,CUS,5)
-	rm -r $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/dbm
-	rm -r $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/sqlite3
-	rm -r $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/curses
-	rm -r $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/idlelib
-	rm -r $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/tkinter
-	rm -r $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/turtledemo
-	rm -r $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/test
-	rm -r $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/venv
-	# Then the binary libraries
-	rm $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/lib-dynload/_dbm.$(python3_EXTENSION_MODULE_SUFFIX).so
-	rm $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/lib-dynload/_sqlite3.$(python3_EXTENSION_MODULE_SUFFIX).so
-	rm $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/lib-dynload/_curses.$(python3_EXTENSION_MODULE_SUFFIX).so
-	rm $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/lib-dynload/_curses_panel.$(python3_EXTENSION_MODULE_SUFFIX).so
-	rm $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/lib-dynload/_tkinter.$(python3_EXTENSION_MODULE_SUFFIX).so
-	rm $(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)/lib-dynload/_test*.$(python3_EXTENSION_MODULE_SUFFIX).so
+	cd "$(python3_fw_prefix)/lib/python$(PYTHON_VERSION_MAJOR).$(PYTHON_VERSION_MINOR)" && \
+		rm -rf dbm sqlite3 curses idlelib tkinter turtledemo test venv && \
+		cd lib-dynload && \
+		rm -f $(addsuffix .$(python3_EXTENSION_MODULE_SUFFIX).so,_dbm _sqlite3 _curses _curses_panel _tkinter _test*)
 	touch $@
 
 endif
