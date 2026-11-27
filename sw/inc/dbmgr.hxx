@@ -432,10 +432,10 @@ public:
 
     /** The name to open for the data source rDataSource of this document: the URL of the
         embedded database for the document's own embedded data source, otherwise rDataSource. */
-    SW_DLLPUBLIC OUString ResolveDataSourceName(const OUString& rDataSource) const;
+    OUString ResolveDataSourceName(const OUString& rDataSource) const;
 
     /// The document's own name for rDataSource: the reverse of ResolveDataSourceName.
-    SW_DLLPUBLIC OUString GetDocumentDataSourceName(const OUString& rDataSource) const;
+    OUString GetDocumentDataSourceName(const OUString& rDataSource) const;
 
     /// The data source name by which this document refers to its embedded database, if any.
     const OUString& GetEmbeddedDataSourceName() const { return m_sEmbeddedDataSourceName; }
