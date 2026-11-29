@@ -625,7 +625,7 @@ namespace sw
                 {
                     const tools::Polygon& rCandidate = rPolyPoly[a];
 
-                    for(sal_uInt16 b(0); nAppendIndex <= nPointCount && b < rCandidate.GetSize(); b++)
+                    for(sal_uInt16 b(0); nAppendIndex < nPointCount && b < rCandidate.GetSize(); b++)
                     {
                         aRetval[o3tl::narrowing<sal_uInt16>(nAppendIndex++)] = rCandidate[b];
                     }
