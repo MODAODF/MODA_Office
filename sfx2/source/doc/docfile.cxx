@@ -625,6 +625,9 @@ util::DateTime const & SfxMedium::GetInitFileDate( bool bIgnoreOldValue )
 
 Reference < XContent > SfxMedium::GetContent() const
 {
+    if ( GetURLObject().IsExoticProtocol() )
+        return Reference < XContent >();
+
     if ( !pImpl->aContent.get().is() )
     {
         Reference < css::ucb::XContent > xContent;
