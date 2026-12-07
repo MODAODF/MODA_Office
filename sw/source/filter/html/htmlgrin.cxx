@@ -54,6 +54,7 @@
 #include <frmfmt.hxx>
 #include <charfmt.hxx>
 #include <docsh.hxx>
+#include <comphelper/embeddedobjectcontainer.hxx>
 #include <pam.hxx>
 #include <doc.hxx>
 #include <ndtxt.hxx>
@@ -301,6 +302,16 @@ void SwHTMLParser::GetDefaultScriptType( ScriptType& rType,
     rTypeStr = GetScriptTypeString( pHeaderAttrs );
 }
 
+bool SwHTMLParser::CanLoadExternalObject(const INetURLObject& rURL) const
+{
+    if (rURL.GetProtocol() == INetProtocol::Data)
+        return true;
+
+    const SwDocShell* pShell = m_xDoc->GetDocShell();
+    return pShell && pShell->GetEmbeddedObjectContainer().getUserAllowsLinkUpdate()
+           && m_xDoc->AllowAccessLink() && !rURL.IsExoticProtocol();
+}
+
 void SwHTMLParser::InsertImage()
 {
     // and now analyze
@@ -494,7 +505,8 @@ IMAGE_SETEVENT:
             }
         }
     }
-    else if (m_bFromClipboard || !aGraphicData.isEmpty())
+    else if ((m_bFromClipboard || !aGraphicData.isEmpty())
+             && (aGraphicData.isEmpty() || CanLoadExternalObject(aGraphicURL)))
     {
         if (comphelper::LibreOfficeKit::isActive() && HostFilter::isForbidden(aGraphicURL.GetHost()))
             SfxLokHelper::sendNetworkAccessError("paste");

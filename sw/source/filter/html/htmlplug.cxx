@@ -501,7 +501,8 @@ bool SwHTMLParser::InsertEmbed()
         return true;
 
     if ((bHasURL || bHasData)
-        && (!m_xDoc->AllowAccessLink() || aURLObj.IsExoticProtocol()))
+        && (m_bXHTML ? !CanLoadExternalObject(aURLObj)
+                     : (!m_xDoc->AllowAccessLink() || aURLObj.IsExoticProtocol())))
         return true;
 
     if (!m_aEmbeds.empty())

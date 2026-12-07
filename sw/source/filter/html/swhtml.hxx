@@ -44,6 +44,7 @@
 #include <stack>
 #include <set>
 
+class INetURLObject;
 class SfxMedium;
 class SfxViewFrame;
 class SdrObject;
@@ -721,6 +722,7 @@ private:
                                OUString& rTypeStr ) const;
 
     // the actual insert methods for <IMG>, <EMBED>, <APPLET> and <PARAM>
+    bool CanLoadExternalObject(const INetURLObject& rURL) const;
     void InsertImage();     // htmlgrin.cxx
     bool InsertEmbed();     // htmlplug.cxx
 
