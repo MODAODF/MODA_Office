@@ -110,7 +110,6 @@ class SVX_DLLPUBLIC SvxRuler: public Ruler, public SfxListener
     SvxRulerDragFlags    nDragType;
     sal_uInt16      nDefTabType;
     sal_uInt16      nTabCount;
-    sal_uInt16      nTabBufSize;
     tools::Long            lDefTabDist;
     tools::Long            lTabPos;
 
