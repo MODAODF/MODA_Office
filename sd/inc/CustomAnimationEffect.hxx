@@ -380,7 +380,7 @@ public:
     MainSequence( const css::uno::Reference< css::animations::XAnimationNode >& xTimingRootNode );
     virtual ~MainSequence() override;
 
-    SD_DLLPUBLIC virtual css::uno::Reference< css::animations::XAnimationNode > getRootNode() override;
+    virtual css::uno::Reference< css::animations::XAnimationNode > getRootNode() override;
     void reset( const css::uno::Reference< css::animations::XAnimationNode >& xTimingRootNode );
 
     /** this method rebuilds the animation nodes */

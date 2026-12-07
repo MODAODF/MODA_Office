@@ -299,7 +299,7 @@ public:
     void setAnimationNode( css::uno::Reference< css::animations::XAnimationNode > const & xNode );
 
     /// @return a helper class to manipulate effects inside the main sequence
-    SD_DLLPUBLIC std::shared_ptr< sd::MainSequence > const & getMainSequence();
+    std::shared_ptr< sd::MainSequence > const & getMainSequence();
 
     /** quick check if this slide has an animation node.
         This can be used to have a cost free check if there are no animations ad this slide.
