@@ -62,7 +62,6 @@
 #include <docuno.hxx>
 
 #include <docsh.hxx>
-#include <datamapper.hxx>
 #include "docshimp.hxx"
 #include <docfunc.hxx>
 #include <scres.hrc>
@@ -196,14 +195,6 @@ void ScDocShell::ReloadAllLinks()
 
     m_pDocument->UpdateAreaLinks();
 
-    // This branch updates only selected link classes above. Refresh data mappings
-    // explicitly after AllowLinkUpdate(), including the infobar button path.
-    if (m_pDocument->HasDataProviderMappings())
-    {
-        for (auto& rSource : m_pDocument->GetExternalDataMapper().getDataSources())
-            rSource.refresh(m_pDocument.get(), true);
-    }
-
     // Draw-layer fill bitmap host links are registered when SID_UPDATETABLINKS
     // runs at load, so they are not re-scanned here, only updated.
     if (sfx2::LinkManager* pLinkMgr = m_pDocument->GetDocLinkManager().getLinkManager(false))
@@ -228,7 +219,10 @@ void ScDocShell::PerformLinkUpdate()
         xQueryBox->set_secondary_text(ScResId(STR_WEBSERVICE_WITH_LINKS_WARNING));
         xQueryBox->set_default_response(RET_NO);
         if (xQueryBox->run() != RET_YES)
+        {
+            getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
             return;
+        }
     }
 
     ReloadAllLinks();

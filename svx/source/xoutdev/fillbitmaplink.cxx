@@ -38,9 +38,7 @@ OUString getDeferredOriginURL(const XFillBitmapItem& rItem)
 
 bool hasDeferredFillBitmapLinks(const SfxItemPool& rPool)
 {
-    ItemSurrogates aSurrogates;
-    rPool.GetItemSurrogates(aSurrogates, XATTR_FILLBITMAP);
-    for (const SfxPoolItem* pItem : aSurrogates)
+    for (const SfxPoolItem* pItem : rPool.GetItemSurrogates(XATTR_FILLBITMAP))
     {
         if (!getDeferredOriginURL(static_cast<const XFillBitmapItem&>(*pItem)).isEmpty())
             return true;

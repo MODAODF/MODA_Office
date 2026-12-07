@@ -1801,6 +1801,8 @@ void SfxObjectShell::AllowLinkUpdate()
 {
     getEmbeddedObjectContainer().setUserAllowsLinkUpdate(true);
     PerformLinkUpdate();
+    if (!getEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+        return;
 
     decltype(maDeferredLinkLoads) aDeferredLoads;
     aDeferredLoads.swap(maDeferredLinkLoads);

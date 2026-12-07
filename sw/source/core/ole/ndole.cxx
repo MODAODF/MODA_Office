@@ -184,8 +184,10 @@ SwEmbedObjectLink::SwEmbedObjectLink(SwOLENode* pNode)
 {
     // deferred link: the object was not created during import, complete the
     // creation now
-    if (m_pOleNode->CompleteDeferredLink())
+    if (m_pOleNode->HasDeferredLink())
     {
+        if (!m_pOleNode->CompleteDeferredLink())
+            return ERROR_GENERAL;
         m_pOleNode->GetNewReplacement();
         m_pOleNode->SetChanged();
         return SUCCESS;
@@ -731,10 +733,11 @@ void SwOLENode::SetDeferredLink(const OUString& rLinkURL,
 
 bool SwOLENode::CompleteDeferredLink()
 {
-    if (!maDeferredMediaDescriptor.hasElements())
+    SwDocShell* pShell = GetDoc().GetDocShell();
+    if (!pShell || !maDeferredMediaDescriptor.hasElements())
         return false;
 
-    // Take ownership of the descriptor and clear it so we don't retry
+    // Release the pending descriptor while the factory and storage call into UNO.
     uno::Sequence<beans::PropertyValue> aMediaDescriptor;
     std::swap(aMediaDescriptor, maDeferredMediaDescriptor);
 
@@ -748,18 +751,19 @@ bool SwOLENode::CompleteDeferredLink()
 
         uno::Reference<embed::XEmbeddedObject> xObj(xFactory->createInstanceLink(
                 xStorage, u"DummyName"_ustr, aMediaDescriptor, uno::Sequence<beans::PropertyValue>()),
-            uno::UNO_QUERY);
+            uno::UNO_QUERY_THROW);
 
-        if (!xObj.is())
-            return false;
-
-        SwDoc& rDoc = GetDoc();
-        comphelper::EmbeddedObjectContainer& rContainer = rDoc.GetDocShell()->getEmbeddedObjectContainer();
+        comphelper::EmbeddedObjectContainer& rContainer = pShell->getEmbeddedObjectContainer();
 
         OUString aPersistName;
-        rContainer.InsertEmbeddedObject(xObj, aPersistName);
+        if (!rContainer.InsertEmbeddedObject(xObj, aPersistName))
+        {
+            std::swap(aMediaDescriptor, maDeferredMediaDescriptor);
+            return false;
+        }
 
         maOLEObj.GetObject().Assign(xObj, maOLEObj.GetObject().GetViewAspect());
+        maOLEObj.GetObject().AssignToContainer(&rContainer, aPersistName);
         maOLEObj.m_aName = aPersistName;
 
         SetChanged();
@@ -767,6 +771,7 @@ bool SwOLENode::CompleteDeferredLink()
     }
     catch (const uno::Exception&)
     {
+        std::swap(aMediaDescriptor, maDeferredMediaDescriptor);
     }
 
     return false;
@@ -1004,7 +1009,7 @@ SwOLEObj::~SwOLEObj() COVERITY_NOEXCEPT_FALSE
 void SwOLEObj::SetNode( SwOLENode* pNode )
 {
     m_pOLENode = pNode;
-    if ( !m_aName.isEmpty() )
+    if ( !m_aName.isEmpty() || !m_xOLERef.is() )
         return;
 
     SwDoc& rDoc = pNode->GetDoc();

@@ -20,6 +20,7 @@
 #include <libxml/xmlwriter.h>
 #include <cmdid.h>
 #include <officecfg/Office/Common.hxx>
+#include <sfx2/docfile.hxx>
 #include <sfx2/request.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <vcl/svapp.hxx>

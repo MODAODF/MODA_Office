@@ -33,7 +33,6 @@
 #include <editeng/editstat.hxx>
 #include <editeng/flstitem.hxx>
 #include <svl/flagitem.hxx>
-#include <svl/intitem.hxx>
 #include <sot/storage.hxx>
 #include <sfx2/dinfdlg.hxx>
 #include <sfx2/docfile.hxx>

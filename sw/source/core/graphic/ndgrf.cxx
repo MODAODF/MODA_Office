@@ -432,7 +432,7 @@ bool SwGrfNode::SwapIn(bool bWaitForData)
     // Don't fetch linked graphic URLs if the user has not yet allowed link
     // updates, they have not been prompted about external content
     SwDocShell* pSh = GetDoc().GetDocShell();
-    if (pSh && !pSh->getEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+    if (mxLink.is() && pSh && !pSh->getEmbeddedObjectContainer().getUserAllowsLinkUpdate())
         return false;
 
     bool bRet = false;

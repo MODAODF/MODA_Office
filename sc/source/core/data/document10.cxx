@@ -34,10 +34,6 @@
 #include <dpsdbtab.hxx>
 #include <bcaslot.hxx>
 #include <broadcast.hxx>
-#include <SheetViewManager.hxx>
-#include <SheetView.hxx>
-#include <queryparam.hxx>
-#include <sortparam.hxx>
 #include <svx/fillbitmaplink.hxx>
 
 // Add totally brand-new methods to this source file.

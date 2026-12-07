@@ -25,6 +25,7 @@
 #include <hintids.hxx>
 #include <comphelper/servicehelper.hxx>
 #include <svl/languageoptions.hxx>
+#include <sfx2/docfile.hxx>
 #include <sfx2/linkmgr.hxx>
 #include <sfx2/htmlmode.hxx>
 #include <svx/imapdlg.hxx>
